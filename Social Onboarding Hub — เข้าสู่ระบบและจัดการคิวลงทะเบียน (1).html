@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Onboarding Hub — เข้าสู่ระบบและจัดการคิวลงทะเบียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#0D6EFD',
+              hover: '#0B5ED7',
+              soft: '#E7F1FF',
+              border: '#B6D4FE',
+              dark: '#084298'
+            },
+            surface: '#F4F6F9'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: "Noto Sans Thai", "Inter", system-ui, -apple-system, sans-serif;
+      background-color: #F4F6F9;
+      color: #212529;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #F4F6F9; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeSlide 0.2s ease-out; }
+
+    /* Preserved Login Card Styles */
+    .login-card {
+      background-color: #FFFFFF;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 16px;
+      padding: 45px 30px 40px;
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.14), 0 5px 15px rgba(0, 0, 0, 0.06);
+    }
+    .login-header-icon {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .login-header-icon svg {
+      width: 44px;
+      height: 44px;
+      fill: #1a1a1a;
+      display: inline-block;
+    }
+    .login-input-group {
+      margin-bottom: 22px;
+    }
+    .login-input-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      color: #222222;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .login-input-group label svg {
+      width: 16px;
+      height: 16px;
+      fill: #1a1a1a;
+    }
+    .login-input-group input {
+      width: 100%;
+      height: 48px;
+      background-color: #dcdcdc;
+      border: none;
+      border-radius: 24px;
+      padding: 0 20px;
+      font-size: 15px;
+      color: #333333;
+      outline: none;
+      transition: background-color 0.15s, box-shadow 0.15s;
+    }
+    .login-input-group input:focus {
+      background-color: #d2d2d2;
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.18);
+    }
+    .login-btn {
+      width: 100%;
+      height: 48px;
+      background-color: #2ea444;
+      color: #ffffff;
+      border: none;
+      border-radius: 24px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    .login-btn:hover {
+      background-color: #278e3a;
+    }
+    .login-btn:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body class="bg-[#F4F6F9] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="min-h-screen flex flex-col items-center justify-center p-5 animate-fade">
+    <div class="login-card">
+      <div class="login-header-icon">
+        <!-- ไอคอนรูปคนพร้อมแม่กุญแจ -->
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h9.5v-2.5c0-1.15.65-2.14 1.61-2.64C14.12 14.33 12.97 14 12 14zm7.5 1v-1c0-1.1-.9-2-2-2s-2 .9-2 2v1c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-3c0-.55-.45-1-1-1zm-1 0h-2v-1c0-.55.45-1 1-1s1 .45 1 1v1z"/>
+        </svg>
+        <h1 class="text-base font-bold text-slate-900 mt-3">Social Onboarding Hub</h1>
+        <p class="text-xs text-slate-500 mt-0.5">เข้าสู่ระบบสำหรับเจ้าหน้าที่</p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="login-input-group">
+          <label for="loginUsername">
+            <!-- ไอคอนแม่กุญแจ -->
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+            </svg>
+            Username
+          </label>
+          <input type="text" id="loginUsername" name="username" value="admin" autocomplete="username" required />
+        </div>
+
+        <div class="login-input-group">
+          <label for="loginPassword">
+            <!-- ไอคอนลูกกุญแจ -->
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+            </svg>
+            Password
+          </label>
+          <input type="password" id="loginPassword" name="password" value="123456" autocomplete="current-password" required />
+        </div>
+
+        <div class="login-input-group">
+          <label for="loginLicenseKey">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-3.5-3.5 1.41-1.41L11 12.17l4.59-4.58L17 9l-6 6z"/>
+            </svg>
+            License Key
+          </label>
+          <input type="text" id="loginLicenseKey" name="licenseKey" value="SOH-PRO-2026-0001" placeholder="เช่น SOH-PRO-2026-0001" required />
+        </div>
+
+        <div id="loginError" class="hidden mb-3 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 text-center"></div>
+
+        <button type="submit" class="login-btn">LOGIN</button>
+      </form>
+
+      <p class="text-[11px] text-slate-400 text-center mt-5">
+        โหมดทดลองใช้งาน: กด <strong class="text-slate-600">LOGIN</strong> ได้ทันที หรือกรอกชื่อเจ้าหน้าที่ของคุณ
+      </p>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION VIEW -->
+  <div id="appView" class="hidden flex-1 flex min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen w-68 max-w-[82vw] bg-[#FFFFFF] border-r border-slate-200/90 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none shrink-0">
+      <!-- Brand Header -->
+      <div class="px-5 h-16 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-[#0D6EFD] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i class="fa-solid fa-layer-group text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900 truncate">Social Onboarding</div>
+            <div class="text-[11px] text-slate-500 truncate">Human-in-the-Loop Hub</div>
+          </div>
+        </div>
+        <button type="button" id="btnCloseSidebar" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="ปิดเมนู">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- Grouped Menu -->
+      <nav class="flex-1 overflow-y-auto custom-scroll px-3 py-4 space-y-5" aria-label="เมนูหลัก">
+        <!-- Group 1: Overview -->
+        <div>
+          <div class="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">ภาพรวม</div>
+          <button type="button" data-tab="overview" class="nav-tab w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all bg-[#E7F1FF] text-[#0D6EFD] border-l-4 border-[#0D6EFD]">
+            <span class="flex items-center gap-2.5 truncate">
+              <i class="fa-solid fa-chart-pie w-4 text-center"></i>
+              <span class="truncate">แดชบอร์ดภาพรวม</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Group 2: Operations -->
+        <div class="space-y-1">
+          <div class="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">การปฏิบัติการ (OPERATIONS)</div>
+          <button type="button" data-tab="queue" class="nav-tab w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-[#F4F6F9] hover:text-slate-900 border-l-4 border-transparent">
+            <span class="flex items-center gap-2.5 truncate">
+              <i class="fa-solid fa-list-check w-4 text-center"></i>
+              <span class="truncate">คิวลงทะเบียน &amp; Runner</span>
+            </span>
+            <span id="navBadgeQueue" class="min-w-[22px] h-5 px-1.5 rounded-full bg-[#0D6EFD] text-white text-[11px] font-bold inline-flex items-center justify-center">0</span>
+          </button>
+
+          <button type="button" data-tab="upload" class="nav-tab w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-[#F4F6F9] hover:text-slate-900 border-l-4 border-transparent">
+            <span class="flex items-center gap-2.5 truncate">
+              <i class="fa-solid fa-file-arrow-up w-4 text-center"></i>
+              <span class="truncate">อัปโหลด &amp; ตรวจซ้ำ</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Group 3: Security & History -->
+        <div class="space-y-1">
+          <div class="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">ความปลอดภัยและประวัติ</div>
+          <button type="button" data-tab="vault" class="nav-tab w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-[#F4F6F9] hover:text-slate-900 border-l-4 border-transparent">
+            <span class="flex items-center gap-2.5 truncate">
+              <i class="fa-solid fa-vault w-4 text-center"></i>
+              <span class="truncate">Key Vault</span>
+            </span>
+            <span id="navBadgeVault" class="min-w-[22px] h-5 px-1.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center">0</span>
+          </button>
+
+          <button type="button" data-tab="audit" class="nav-tab w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-[#F4F6F9] hover:text-slate-900 border-l-4 border-transparent">
+            <span class="flex items-center gap-2.5 truncate">
+              <i class="fa-solid fa-clock-rotate-left w-4 text-center"></i>
+              <span class="truncate">Audit Log</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer: Runner Status + User Profile & Logout -->
+      <div class="p-3 border-t border-slate-100 space-y-2.5 shrink-0 bg-[#FFFFFF]">
+        <div class="px-3 py-2 rounded-xl bg-[#F4F6F9] border border-slate-200/70 flex items-center gap-2 text-xs font-medium text-slate-700">
+          <span id="sidebarRunnerDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+          <span id="sidebarRunnerText" class="truncate">Queue Runner: พร้อมทำงาน</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="userAvatarInitials" class="w-9 h-9 rounded-full bg-[#0D6EFD] text-white text-xs font-bold flex items-center justify-center shrink-0 uppercase">AD</div>
+            <div class="min-w-0">
+              <div id="currentUserBadge" class="text-xs font-bold text-slate-900 truncate">admin</div>
+              <div class="text-[11px] text-[#0D6EFD] font-medium truncate">ผู้ดูแลระบบ</div>
+            </div>
+          </div>
+          <button type="button" id="btnLogout" class="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shrink-0 shadow-xs transition" title="ออกจากระบบ" aria-label="ออกจากระบบ">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Slim Top Header -->
+      <header class="bg-[#FFFFFF] border-b border-slate-200/90 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" id="btnMobileMenu" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-[#F4F6F9]" aria-label="เปิดเมนู">
+              <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <h1 id="pageHeaderTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">แดชบอร์ดภาพรวม</h1>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="btnTakeScreenshot" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-[#FFFFFF] hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 transition" title="บันทึกภาพหน้าจอนี้เป็นไฟล์ PNG">
+              <i class="fa-solid fa-camera text-xs text-[#0D6EFD]"></i>
+              <span class="hidden md:inline">ถ่ายภาพหน้าจอ</span>
+            </button>
+            <button type="button" id="btnExportCsv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-[#FFFFFF] hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 transition">
+              <i class="fa-solid fa-download text-xs"></i>
+              <span class="hidden sm:inline">ส่งออกผล (CSV)</span>
+            </button>
+            <button type="button" id="btnNewSingle" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0D6EFD] hover:bg-[#0B5ED7] text-xs sm:text-sm font-medium text-white shadow-sm transition">
+              <i class="fa-solid fa-plus text-xs"></i>
+              <span>เพิ่มรายการ</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- TAB 0: OVERVIEW DASHBOARD (แยกหน้าภาพรวมออกมาโดยเฉพาะ) -->
+      <section id="tab-overview" class="tab-panel space-y-6 animate-fade">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-slate-500">สรุปภาพรวมคิวลงทะเบียนทั้งหมด แยกตามแพลตฟอร์มและสถานะการทำงานแบบเรียลไทม์</p>
+          </div>
+          <div class="flex items-center gap-2.5 text-xs">
+            <button type="button" id="btnGoToQueueFromOverview" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E7F1FF] hover:bg-[#D0E4FF] text-[#0D6EFD] font-semibold transition">
+              <i class="fa-solid fa-play text-[10px]"></i>
+              <span>ไปหน้าคิวงาน &amp; เริ่มรัน</span>
+            </button>
+            <button type="button" id="btnResetDemo" class="text-slate-500 hover:text-[#0D6EFD] underline font-medium">รีเซ็ตข้อมูลตัวอย่าง</button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Row (Clean, balanced, soft-tint icon badges) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4" id="kpiSection">
+          <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500">รายการทั้งหมด</span>
+              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-layer-group text-xs"></i>
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <div class="text-3xl font-bold text-slate-900 tracking-tight" id="kpiTotal">0</div>
+              <div class="text-[11px] text-slate-400 font-medium" id="kpiPlatforms">4 แพลตฟอร์ม</div>
+            </div>
+          </div>
+
+          <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-emerald-700">สำเร็จแล้ว</span>
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-circle-check text-xs"></i>
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <div class="text-3xl font-bold text-emerald-700 tracking-tight" id="kpiSuccess">0</div>
+              <div class="text-[11px] text-emerald-600/80 font-medium" id="kpiSuccessRate">0% ของทั้งหมด</div>
+            </div>
+          </div>
+
+          <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-amber-700">รอ OTP / CAPTCHA</span>
+              <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <i class="fa-regular fa-clock text-xs"></i>
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <div class="text-3xl font-bold text-amber-600 tracking-tight" id="kpiWaiting">0</div>
+              <div class="text-[11px] text-slate-400 font-medium">รอทำต่อ</div>
+            </div>
+          </div>
+
+          <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#0D6EFD]">พร้อมทำ / กำลังรัน</span>
+              <span class="w-8 h-8 rounded-xl bg-[#E7F1FF] text-[#0D6EFD] flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-gears text-xs"></i>
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <div class="text-3xl font-bold text-[#0D6EFD] tracking-tight" id="kpiReady">0</div>
+              <div class="text-[11px] text-slate-400 font-medium">ในคิวงาน</div>
+            </div>
+          </div>
+
+          <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between sm:col-span-2 xl:col-span-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-rose-700">ซ้ำ / ติดปัญหา</span>
+              <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <div class="text-3xl font-bold text-rose-600 tracking-tight" id="kpiIssues">0</div>
+              <div class="text-[11px] text-slate-400 font-medium">ต้องตรวจสอบ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-slate-900">ปริมาณงานแยกตามแพลตฟอร์ม</h2>
+              <span class="text-xs text-slate-500">แยกคิวป้องกัน Rate Limit</span>
+            </div>
+            <div class="relative h-60">
+              <canvas id="platformChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-slate-900">สัดส่วนสถานะการลงทะเบียน</h2>
+              <span class="text-xs text-slate-500">อัปเดตอัตโนมัติตามคิว</span>
+            </div>
+            <div class="relative h-60">
+              <canvas id="statusChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: QUEUE & RUNNER (เฉพาะหน้าปฏิบัติการคิวงาน) -->
+      <section id="tab-queue" class="tab-panel hidden space-y-5 animate-fade">
+        <!-- Queue Runner Control Bar (Heart of the System) -->
+        <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="workerPulseIcon" class="w-11 h-11 rounded-xl bg-[#E7F1FF] text-[#0D6EFD] flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-robot text-lg"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-sm font-bold text-slate-900">ศูนย์ควบคุมการทำงานเบื้องหลัง (Queue Runner)</h2>
+                <span id="workerStateBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">พร้อมเริ่มงาน</span>
+              </div>
+              <p id="workerStatusText" class="text-xs text-slate-500 mt-0.5 truncate">กดปุ่ม "เริ่มทำงานทั้งคิว" เพื่อให้ระบบทยอยลงทะเบียนรายการที่พร้อมทำอัตโนมัติ (หากติด OTP/CAPTCHA จะหยุดแจ้งเตือนให้กดดูหน้าจอ)</p>
+              <div id="workerProgressWrap" class="hidden mt-2 w-full max-w-md bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div id="workerProgressBar" class="bg-[#0D6EFD] h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="btnStartQueue" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-play text-xs"></i>
+              <span>เริ่มทำงานทั้งคิว</span>
+            </button>
+            <button type="button" id="btnPauseQueue" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-pause text-xs"></i>
+              <span>หยุดชั่วคราว</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Queue Filter Bar + Table -->
+        <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <!-- Platform Pills -->
+              <div class="flex flex-wrap items-center gap-1.5" id="platformFilters">
+                <button type="button" data-platform="ALL" class="plat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0D6EFD] text-white transition">ทั้งหมด</button>
+                <button type="button" data-platform="Facebook" class="plat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6F9] text-slate-700 hover:bg-slate-200 transition">
+                  <i class="fa-brands fa-facebook mr-1 text-[#1877F2]"></i>Facebook
+                </button>
+                <button type="button" data-platform="Instagram" class="plat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6F9] text-slate-700 hover:bg-slate-200 transition">
+                  <i class="fa-brands fa-instagram mr-1 text-pink-600"></i>Instagram
+                </button>
+                <button type="button" data-platform="TikTok" class="plat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6F9] text-slate-700 hover:bg-slate-200 transition">
+                  <i class="fa-brands fa-tiktok mr-1 text-slate-900"></i>TikTok
+                </button>
+                <button type="button" data-platform="X" class="plat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6F9] text-slate-700 hover:bg-slate-200 transition">
+                  <i class="fa-brands fa-x-twitter mr-1 text-slate-800"></i>X
+                </button>
+              </div>
+
+              <!-- Search & Status Filter -->
+              <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <div class="relative flex-1 sm:w-56">
+                  <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="searchInput" placeholder="ค้นหา ID, Gmail, เจ้าหน้าที่..." class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]" />
+                </div>
+                <select id="statusFilter" class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]">
+                  <option value="ALL">ทุกสถานะ</option>
+                  <option value="UPLOADED">UPLOADED</option>
+                  <option value="VALIDATED">VALIDATED</option>
+                  <option value="READY">READY</option>
+                  <option value="IN_PROGRESS">IN_PROGRESS</option>
+                  <option value="WAITING_FOR_OTP">WAITING_FOR_OTP</option>
+                  <option value="WAITING_FOR_CAPTCHA">WAITING_FOR_CAPTCHA</option>
+                  <option value="WAITING_FOR_REVIEW">WAITING_FOR_REVIEW</option>
+                  <option value="SUCCESS">SUCCESS</option>
+                  <option value="FAILED">FAILED</option>
+                  <option value="BLOCKED">BLOCKED</option>
+                  <option value="DUPLICATE">DUPLICATE</option>
+                  <option value="MANUAL_ACTION_REQUIRED">MANUAL_ACTION_REQUIRED</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span id="tableCountLabel">แสดง 0 รายการ</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnGenMissingPasswords" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#E7F1FF] hover:bg-[#D0E4FF] text-[#0D6EFD] font-medium transition">
+                  <i class="fa-solid fa-key text-xs"></i>
+                  <span>สุ่มรหัสให้รายการที่ยังไม่มี</span>
+                </button>
+                <button type="button" id="btnBatchValidate" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-medium transition">
+                  <i class="fa-solid fa-check-double text-xs"></i>
+                  <span>ตรวจซ้ำและเตรียมพร้อมทั้งคิว</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Responsive Table -->
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#F4F6F9] border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-4 whitespace-nowrap">Request ID</th>
+                  <th class="py-3 px-4 whitespace-nowrap">แพลตฟอร์ม</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Gmail ที่ใช้ลงทะเบียน</th>
+                  <th class="py-3 px-4 whitespace-nowrap">ข้อมูลเบื้องหลัง</th>
+                  <th class="py-3 px-4 whitespace-nowrap">สถานะ</th>
+                  <th class="py-3 px-4">หมายเหตุ / จุดที่ระบบค้าง</th>
+                  <th class="py-3 px-4 text-right whitespace-nowrap">ดำเนินการ</th>
+                </tr>
+              </thead>
+              <tbody id="queueTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: UPLOAD & DUPLICATE CHECK -->
+      <section id="tab-upload" class="tab-panel hidden space-y-6 animate-fade">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Upload Dropzone -->
+          <div class="lg:col-span-2 bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">อัปโหลดไฟล์ที่มีแค่ช่อง Gmail ช่องเดียว</h2>
+                <p class="text-xs text-slate-500 mt-0.5">ผู้ใช้ส่งมาแค่ไฟล์ที่มีคอลัมน์ <code class="px-1 py-0.5 bg-[#F4F6F9] rounded">Gmail</code> ช่องเดียว ชื่อบัญชี วันเกิด Username และรหัสผ่านระบบจะสุ่มทำงานให้เบื้องหลังทั้งหมด</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnDownloadTemplate" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                  <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                  <span>ดาวน์โหลดไฟล์ตัวอย่าง (1 ช่อง Gmail)</span>
+                </button>
+                <button type="button" id="btnLoadSampleBatch" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E7F1FF] hover:bg-[#D0E4FF] text-xs font-medium text-[#0D6EFD] transition">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>จำลองอัปโหลด 6 Gmail</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Target Platform Selector for Gmail-only Upload -->
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#F4F6F9] border border-slate-200/80 text-xs">
+              <div class="flex items-center gap-2 font-semibold text-slate-700">
+                <i class="fa-solid fa-bullseye text-[#0D6EFD]"></i>
+                <span>เลือกแพลตฟอร์มเป้าหมายสำหรับไฟล์นี้:</span>
+              </div>
+              <select id="uploadTargetPlatform" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-[#FFFFFF] text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]">
+                <option value="Facebook">Facebook</option>
+                <option value="Instagram">Instagram</option>
+                <option value="TikTok">TikTok</option>
+                <option value="X">X</option>
+              </select>
+            </div>
+
+            <label for="fileUploadInput" id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#0D6EFD] hover:bg-[#E7F1FF]/40 rounded-2xl p-8 text-center cursor-pointer transition">
+              <div class="w-12 h-12 rounded-2xl bg-[#E7F1FF] text-[#0D6EFD] flex items-center justify-center mb-3">
+                <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-800">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</p>
+              <p class="text-xs text-slate-500 mt-1">รองรับ .xlsx, .xls, .csv — ใช้แค่คอลัมน์เดียวคือ <strong>Gmail</strong> (ระบบสุ่มชื่อ วันเกิด Username และรหัสผ่านให้เบื้องหลังทั้งหมด)</p>
+              <input type="file" id="fileUploadInput" accept=".csv,.xlsx,.xls" class="hidden" />
+            </label>
+
+            <!-- Staging Preview -->
+            <div id="stagingContainer" class="hidden space-y-3 pt-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-900">ผลการตรวจสอบก่อนนำเข้าคิว</h3>
+                  <span id="stagingSummaryBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#F4F6F9] text-slate-700 font-medium"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="chkAutoGenPwd" checked class="rounded border-slate-300 accent-[#0D6EFD]" />
+                    <span>สุ่มรหัสผ่านและสร้าง CredentialRef อัตโนมัติ</span>
+                  </label>
+                  <button type="button" id="btnClearStaging" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50">ยกเลิก</button>
+                  <button type="button" id="btnCommitStaging" class="px-3.5 py-1.5 rounded-lg bg-[#0D6EFD] hover:bg-[#0B5ED7] text-xs font-semibold text-white shadow-sm">นำเข้าคิวทั้งหมด</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl custom-scroll max-h-80">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="bg-[#F4F6F9] border-b border-slate-200 text-slate-500 sticky top-0">
+                    <tr>
+                      <th class="py-2.5 px-3">RequestId</th>
+                      <th class="py-2.5 px-3">แพลตฟอร์ม</th>
+                      <th class="py-2.5 px-3">Gmail</th>
+                      <th class="py-2.5 px-3">ข้อมูลเบื้องหลัง</th>
+                      <th class="py-2.5 px-3">ผลตรวจ</th>
+                      <th class="py-2.5 px-3">รายละเอียด</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stagingTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schema Rules Card -->
+          <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-clipboard-check text-[#0D6EFD]"></i>
+              <span>กฎการตรวจสอบความถูกต้อง</span>
+            </h3>
+            <ul class="space-y-3 text-xs text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-[#E7F1FF] text-[#0D6EFD] flex items-center justify-center shrink-0 font-bold">1</span>
+                <div>
+                  <p class="font-semibold text-slate-800">ไฟล์ต้นทางใช้แค่ช่อง Gmail ช่องเดียว</p>
+                  <p class="mt-0.5">ผู้ใช้ไม่ต้องกรอกชื่อ วันเกิด หรือรหัสผ่านเอง เพียงใส่คอลัมน์ <code class="px-1 py-0.5 bg-[#F4F6F9] rounded text-[11px]">Gmail</code> (หรือ <code class="px-1 py-0.5 bg-[#F4F6F9] rounded text-[11px]">Email</code>) เท่านั้น</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-[#E7F1FF] text-[#0D6EFD] flex items-center justify-center shrink-0 font-bold">2</span>
+                <div>
+                  <p class="font-semibold text-slate-800">ระบบสุ่มข้อมูลทำงานเบื้องหลังทั้งหมด</p>
+                  <p class="mt-0.5">ชื่อบัญชี, Username, วันเกิด และรหัสผ่านใน Key Vault จะถูกสุ่มเตรียมไว้เบื้องหลังอัตโนมัติ ไม่รบกวนหน้าจอผู้ใช้</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 font-bold">3</span>
+                <div>
+                  <p class="font-semibold text-slate-800">ติด OTP / CAPTCHA ค่อยกดเปิดหน้าจอ</p>
+                  <p class="mt-0.5">หากขั้นตอนสมัครต้องกรอก OTP หรือแก้ CAPTCHA ระบบจะแจ้งเตือนให้กดปุ่มเปิดหน้าจอเพื่อกรอกต่อทันที</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 font-bold">4</span>
+                <div>
+                  <p class="font-semibold text-slate-800">ส่ง Report ครบชุดเมื่อสมัครสำเร็จ</p>
+                  <p class="mt-0.5">เมื่อสถานะเป็น <span class="font-semibold text-emerald-700">SUCCESS</span> กดเปิดดูเพื่อรับ Report ข้อมูลทั้งหมดที่ระบบสมัครให้พร้อมรหัสผ่านส่งกลับผู้ใช้</p>
+                </div>
+              </li>
+            </ul>
+            <div class="p-3 rounded-xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-600">
+              <p class="font-semibold text-slate-800 mb-1">ตัวอย่างไฟล์ CSV ที่รองรับ</p>
+              <pre class="bg-[#FFFFFF] border border-slate-200 rounded p-2 text-[11px] font-mono text-slate-700">Gmail
+user01@gmail.com
+user02@gmail.com</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KEY VAULT (Full-width clean workspace + on-demand Password Policy modal) -->
+      <section id="tab-vault" class="tab-panel hidden space-y-4 animate-fade">
+        <!-- Saved Policy Summary Bar -->
+        <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#E7F1FF] text-[#0D6EFD] flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-sliders"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-500">นโยบายสุ่มรหัสผ่านที่บันทึกไว้ (ใช้กับทุกรายการอัตโนมัติ)</div>
+              <div id="savedPolicySummary" class="text-sm font-bold text-slate-900 truncate">16 ตัวอักษร • A-Z, a-z, 0-9, สัญลักษณ์ • ตัดอักขระสับสน</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="btnOpenPwdPolicy" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-[#FFFFFF] hover:bg-[#F4F6F9] text-xs font-semibold text-slate-700 transition">
+              <i class="fa-solid fa-gear text-[#0D6EFD]"></i>
+              <span>ตั้งค่านโยบายรหัสผ่าน</span>
+            </button>
+            <button type="button" id="btnVaultGenMissing" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0D6EFD] hover:bg-[#0B5ED7] text-xs font-semibold text-white shadow-sm transition">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>สุ่มรหัสให้รายการที่ยังไม่มี</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Full-Width Vault Records Table -->
+        <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-vault text-emerald-600"></i>
+                <span>Key Vault (คลังรหัสผ่านบัญชีทั้งหมด)</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">การเปิดดูหรือคัดลอกรหัสผ่านทุกครั้งจะถูกบันทึกใน Audit Log อัตโนมัติ</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="vaultSearchInput" placeholder="ค้นหา Ref, ID, Gmail..." class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto custom-scroll flex-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#F4F6F9] border-b border-slate-200 text-slate-500 uppercase">
+                  <th class="py-3 px-4 whitespace-nowrap">Credential Ref</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Request ID / แพลตฟอร์ม</th>
+                  <th class="py-3 px-4">Gmail</th>
+                  <th class="py-3 px-4 whitespace-nowrap">รหัสผ่าน (Masked)</th>
+                  <th class="py-3 px-4 text-right whitespace-nowrap">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="vaultTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: AUDIT LOG -->
+      <section id="tab-audit" class="tab-panel hidden space-y-4 animate-fade">
+        <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-[#0D6EFD]"></i>
+                <span>บันทึกประวัติการใช้งาน (Audit Log)</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">ติดตามทุกการนำเข้า ตรวจซ้ำ สุ่มรหัส เปิดดูรหัส และเปลี่ยนสถานะโดยเจ้าหน้าที่</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="auditTypeFilter" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]">
+                <option value="ALL">ทุกประเภทกิจกรรม</option>
+                <option value="IMPORT">IMPORT (นำเข้า)</option>
+                <option value="VALIDATE">VALIDATE (ตรวจซ้ำ)</option>
+                <option value="PASSWORD_GEN">PASSWORD_GEN (สุ่มรหัส)</option>
+                <option value="VAULT_ACCESS">VAULT_ACCESS (เปิดดู/คัดลอก)</option>
+                <option value="STATUS_CHANGE">STATUS_CHANGE (เปลี่ยนสถานะ)</option>
+                <option value="EXPORT">EXPORT (ส่งออก)</option>
+                <option value="SYSTEM">SYSTEM (ระบบ)</option>
+              </select>
+              <button type="button" id="btnExportAudit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                <i class="fa-solid fa-download"></i>
+                <span>ส่งออก Audit CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#F4F6F9] border-b border-slate-200 text-slate-500 uppercase">
+                  <th class="py-3 px-4 whitespace-nowrap">เวลา</th>
+                  <th class="py-3 px-4 whitespace-nowrap">ประเภท</th>
+                  <th class="py-3 px-4 whitespace-nowrap">ผู้ดำเนินการ</th>
+                  <th class="py-3 px-4 whitespace-nowrap">อ้างอิง (ID / Ref)</th>
+                  <th class="py-3 px-4">รายละเอียด</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL 1: HUMAN-IN-THE-LOOP ASSISTED REGISTRATION / OTP SCREEN -->
+  <div id="assistModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
+      <!-- Clean Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-[#FFFFFF]">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="assistModalReqId" class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[#E7F1FF] text-[#0D6EFD]"></span>
+            <span id="assistModalPlatform" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700"></span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mt-1.5 truncate">หน้าจอตรวจสอบและทำต่อแทนบอท</h3>
+        </div>
+        <button type="button" id="btnCloseAssistModal" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scroll space-y-5 text-sm bg-[#F8FAFC]">
+        <!-- Soft Light Bot Screen Checkpoint Card -->
+        <div id="assistBotScreenBox" class="hidden rounded-2xl border border-amber-200 bg-[#FFFFFF] overflow-hidden shadow-xs">
+          <div class="px-4 py-2.5 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2 font-semibold text-amber-900">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              <span>จุดที่ระบบหยุดรอเจ้าหน้าที่</span>
+            </div>
+            <span id="assistBotStatusTag" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FFFFFF] text-amber-700 border border-amber-200"></span>
+          </div>
+          <div class="p-4 space-y-3.5 text-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div id="assistBotReasonText" class="text-sm font-medium text-slate-800 leading-relaxed"></div>
+              <a id="assistBotOpenUrl" href="https://www.facebook.com/r.php" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0D6EFD] hover:bg-[#0B5ED7] text-white font-semibold shrink-0 transition">
+                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                <span>เปิดหน้าจอจริง</span>
+              </a>
+            </div>
+            <div id="assistOtpActionRow" class="hidden pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+              <label for="assistOtpInput" class="text-slate-700 font-semibold whitespace-nowrap">กรอกรหัส OTP:</label>
+              <input type="text" id="assistOtpInput" maxlength="8" placeholder="เช่น 482910" class="w-36 px-3 py-2 rounded-xl bg-[#F4F6F9] border border-slate-200 text-slate-900 font-mono text-sm tracking-widest focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]" />
+              <button type="button" id="btnSubmitOtpContinue" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+                <i class="fa-solid fa-check mr-1.5"></i>ยืนยัน OTP &amp; สำเร็จ
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unified Profile & Credential Card (Tidy List Rows) -->
+        <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-700">ข้อมูลบัญชี &amp; รหัสผ่านที่ระบบสุ่มไว้</h4>
+            <a id="assistExternalLink" href="https://www.facebook.com/r.php" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-[#0D6EFD] hover:underline">
+              <span>หน้าสมัครทางการ</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+
+          <!-- Clean Definition Rows -->
+          <div id="assistFieldsGrid" class="divide-y divide-slate-100"></div>
+
+          <!-- Soft Key Vault Row inside the same card -->
+          <div class="px-4 py-3 bg-[#F0F7FF] border-t border-[#DCEBFF] flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-[11px] text-slate-500">
+                <span class="font-semibold text-[#0D6EFD]"><i class="fa-solid fa-key mr-1"></i>รหัสผ่าน Key Vault</span>
+                <span id="assistCredRef" class="font-mono text-slate-500"></span>
+              </div>
+              <div id="assistPwdDisplay" class="font-mono text-sm font-semibold text-slate-900 mt-0.5 truncate">••••••••••••••••</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btnAssistTogglePwd" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-[#FFFFFF] hover:bg-slate-50 text-xs font-medium text-slate-700 transition">เปิดดู</button>
+              <button type="button" id="btnAssistCopyPwd" class="px-2.5 py-1.5 rounded-lg bg-[#0D6EFD] hover:bg-[#0B5ED7] text-xs font-medium text-white transition">คัดลอก</button>
+              <button type="button" id="btnAssistGenPwd" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-[#FFFFFF] hover:bg-slate-50 text-xs font-medium text-slate-600 transition" title="สุ่มรหัสใหม่">
+                <i class="fa-solid fa-arrows-rotate"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Update Card -->
+        <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3.5">
+          <h4 class="text-xs font-bold text-slate-700">อัปเดตสถานะและบันทึกหมายเหตุ</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="assistStatusSelect" class="block text-xs font-medium text-slate-500 mb-1">สถานะล่าสุด</label>
+              <select id="assistStatusSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]">
+                <option value="UPLOADED">UPLOADED</option>
+                <option value="VALIDATED">VALIDATED</option>
+                <option value="READY">READY</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="WAITING_FOR_OTP">WAITING_FOR_OTP</option>
+                <option value="WAITING_FOR_CAPTCHA">WAITING_FOR_CAPTCHA</option>
+                <option value="WAITING_FOR_REVIEW">WAITING_FOR_REVIEW</option>
+                <option value="SUCCESS">SUCCESS</option>
+                <option value="FAILED">FAILED</option>
+                <option value="BLOCKED">BLOCKED</option>
+                <option value="DUPLICATE">DUPLICATE</option>
+                <option value="MANUAL_ACTION_REQUIRED">MANUAL_ACTION_REQUIRED</option>
+              </select>
+            </div>
+            <div>
+              <label for="assistOwnerInput" class="block text-xs font-medium text-slate-500 mb-1">ผู้รับผิดชอบ</label>
+              <input type="text" id="assistOwnerInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]" />
+            </div>
+          </div>
+          <div>
+            <label for="assistNoteInput" class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ</label>
+            <textarea id="assistNoteInput" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span class="text-xs text-slate-400 mr-1">ตั้งสถานะด่วน:</span>
+            <button type="button" data-quick-status="WAITING_FOR_OTP" class="quick-status-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-medium transition">รอ OTP</button>
+            <button type="button" data-quick-status="WAITING_FOR_CAPTCHA" class="quick-status-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-medium transition">ติด CAPTCHA</button>
+            <button type="button" data-quick-status="SUCCESS" class="quick-status-btn px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium transition">สมัครสำเร็จ</button>
+            <button type="button" data-quick-status="MANUAL_ACTION_REQUIRED" class="quick-status-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium transition">ต้องตรวจมือ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-100 bg-[#FFFFFF] flex items-center justify-end gap-2">
+        <button type="button" id="btnCancelAssist" class="px-4 py-2 rounded-xl border border-slate-200 bg-[#FFFFFF] hover:bg-slate-50 text-sm font-medium text-slate-600 transition">ยกเลิก</button>
+        <button type="button" id="btnSaveAssist" class="px-4 py-2 rounded-xl bg-[#0D6EFD] hover:bg-[#0B5ED7] text-sm font-semibold text-white shadow-xs transition">
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกการอัปเดต
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1B: SUCCESS ACCOUNT REPORT & SEND LOGIN CREDENTIALS (Clean, Calm Light Design) -->
+  <div id="accountViewModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
+      <!-- Clean Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-[#FFFFFF]">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <i class="fa-solid fa-circle-check text-[11px]"></i>สมัครสำเร็จ
+            </span>
+            <span id="accViewReqId" class="font-mono text-xs font-semibold text-slate-500"></span>
+            <span id="accViewPlatform" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700"></span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mt-1.5 truncate">Report ผลการลงทะเบียน &amp; รหัสเข้าสู่ระบบ</h3>
+        </div>
+        <button type="button" id="btnCloseAccViewModal" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scroll space-y-5 text-sm bg-[#F8FAFC]">
+        <!-- Card 1: Registered Account & Password (Unified, calm white card) -->
+        <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">ข้อมูลบัญชีที่ระบบลงทะเบียนให้</span>
+            <a id="accViewLoginUrl" href="https://www.facebook.com/login" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-[#0D6EFD] hover:underline inline-flex items-center gap-1">
+              <span>ไปหน้า Login</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+
+          <!-- Clean horizontal rows -->
+          <div id="accViewFieldsGrid" class="divide-y divide-slate-100"></div>
+
+          <!-- Highlighted soft light password row -->
+          <div class="px-4 py-3.5 bg-[#F0F7FF] border-t border-[#DCEBFF] flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-[11px] text-slate-500">
+                <span class="font-semibold text-[#0D6EFD]"><i class="fa-solid fa-key mr-1"></i>รหัสผ่านเข้า Login</span>
+                <span id="accViewCredRef" class="font-mono text-slate-500"></span>
+              </div>
+              <div id="accViewPwdDisplay" class="font-mono text-sm font-bold text-slate-900 mt-0.5 truncate">••••••••••••••••</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btnAccViewTogglePwd" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-[#FFFFFF] hover:bg-slate-50 text-xs font-medium text-slate-700 transition">เปิดดู</button>
+              <button type="button" id="btnAccViewCopyPwd" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white transition">
+                <i class="fa-regular fa-copy mr-1"></i>คัดลอกรหัส
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Ready-to-Send Report Preview -->
+        <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">ตัวอย่างข้อความ Report สำหรับส่งให้ผู้ใช้</span>
+            <span class="text-[11px] text-slate-400">บันทึกใน Audit Log อัตโนมัติ</span>
+          </div>
+          <pre id="accViewDeliveryPreview" class="text-xs font-mono bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-3.5 text-slate-700 leading-relaxed whitespace-pre-wrap break-all"></pre>
+          <div id="accViewNoteBox" class="text-xs text-slate-500 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Clean Footer -->
+      <div class="px-6 py-4 border-t border-slate-100 bg-[#FFFFFF] flex flex-wrap items-center justify-between gap-2">
+        <button type="button" id="btnAccViewEditStatus" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">
+          <i class="fa-solid fa-pen-to-square mr-1"></i>แก้ไขสถานะ
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnAccViewCopyBundle" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-[#FFFFFF] hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+            <i class="fa-regular fa-copy mr-1.5"></i>คัดลอก Report
+          </button>
+          <button type="button" id="btnAccViewSendUser" class="px-4 py-2 rounded-xl bg-[#0D6EFD] hover:bg-[#0B5ED7] text-xs font-semibold text-white shadow-xs transition">
+            <i class="fa-solid fa-paper-plane mr-1.5"></i>ส่งข้อมูลให้ผู้ใช้เข้า Login
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD SINGLE REQUEST -->
+  <div id="addSingleModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F4F6F9]">
+        <h3 class="text-base font-bold text-slate-900">เพิ่มรายการลงทะเบียนใหม่</h3>
+        <button type="button" id="btnCloseAddModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="addSingleForm" class="p-5 overflow-y-auto custom-scroll space-y-4 text-sm">
+        <div class="p-3 rounded-xl bg-[#E7F1FF] border border-[#B6D4FE] text-xs text-[#084298]">
+          <i class="fa-solid fa-wand-magic-sparkles text-[#0D6EFD] mr-1.5"></i>กรอกแค่ <strong>Gmail</strong> และเลือกแพลตฟอร์ม ส่วนชื่อบัญชี วันเกิด Username และรหัสผ่านระบบจะสุ่มสร้างให้เบื้องหลังอัตโนมัติ
+        </div>
+        <div>
+          <label for="inEmail" class="block text-xs font-semibold text-slate-700 mb-1">Gmail สำหรับใช้ลงทะเบียน *</label>
+          <input type="email" id="inEmail" required placeholder="example.user@gmail.com" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inPlatform" class="block text-xs font-semibold text-slate-700 mb-1">แพลตฟอร์มเป้าหมาย *</label>
+            <select id="inPlatform" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]">
+              <option value="Facebook">Facebook</option>
+              <option value="Instagram">Instagram</option>
+              <option value="TikTok">TikTok</option>
+              <option value="X">X</option>
+            </select>
+          </div>
+          <div>
+            <label for="inReqId" class="block text-xs font-semibold text-slate-700 mb-1">Request ID (สร้างอัตโนมัติ)</label>
+            <input type="text" id="inReqId" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono bg-[#F4F6F9] focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+          <input type="checkbox" id="inAutoPwd" checked class="rounded accent-[#0D6EFD]" />
+          <span>สุ่มชื่อบัญชี วันเกิด Username และรหัสผ่านเก็บใน Key Vault อัตโนมัติทันที</span>
+        </label>
+        <div id="addFormError" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" id="btnCancelAdd" class="px-4 py-2 rounded-lg border border-slate-200 bg-[#FFFFFF] hover:bg-slate-100 text-sm font-medium text-slate-700 transition">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#0D6EFD] hover:bg-[#0B5ED7] text-sm font-semibold text-white shadow-sm transition">
+            <i class="fa-solid fa-plus mr-1.5"></i>เพิ่มเข้าคิว
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CONFIRM RESET DEMO -->
+  <div id="confirmResetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4 animate-fade">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-rotate-left text-base"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">รีเซ็ตข้อมูลตัวอย่าง?</h3>
+          <p class="text-xs text-slate-500 mt-1">รายการในคิว Key Vault และ Audit Log ที่แก้ไขไว้จะกลับไปเป็นชุดข้อมูลตัวอย่างเริ่มต้น</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="btnCancelReset" class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">ยกเลิก</button>
+        <button type="button" id="btnConfirmReset" class="px-3.5 py-2 rounded-lg bg-[#0D6EFD] hover:bg-[#0B5ED7] text-xs font-semibold text-white">ยืนยันรีเซ็ต</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PASSWORD POLICY SETTINGS -->
+  <div id="pwdPolicyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F4F6F9]">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-[#0D6EFD]"></i>
+          <h3 class="text-base font-bold text-slate-900">ตั้งค่านโยบายสุ่มรหัสผ่าน</h3>
+        </div>
+        <button type="button" id="btnClosePwdPolicy" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <!-- Generated Preview Box -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-700">ตัวอย่างรหัสผ่านตามนโยบายนี้</span>
+            <span id="pwdStrengthBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">แข็งแรงมาก</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-sm flex items-center justify-between gap-2">
+            <span id="pwdPreviewText" class="truncate select-all"></span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="btnCopyPreviewPwd" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition" title="คัดลอกรหัสผ่าน">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+              <button type="button" id="btnRegenPreviewPwd" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition" title="สุ่มตัวอย่างใหม่">
+                <i class="fa-solid fa-arrows-rotate"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="pwdLengthRange" class="font-medium text-slate-700">ความยาวรหัสผ่าน</label>
+            <span id="pwdLengthVal" class="font-mono font-bold text-[#0D6EFD]">16 ตัวอักษร</span>
+          </div>
+          <input type="range" id="pwdLengthRange" min="12" max="32" value="16" class="w-full accent-[#0D6EFD] cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-[#F4F6F9]">
+            <input type="checkbox" id="optUpper" checked class="rounded accent-[#0D6EFD]" />
+            <span>ตัวพิมพ์ใหญ่ (A-Z)</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-[#F4F6F9]">
+            <input type="checkbox" id="optLower" checked class="rounded accent-[#0D6EFD]" />
+            <span>ตัวพิมพ์เล็ก (a-z)</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-[#F4F6F9]">
+            <input type="checkbox" id="optNumber" checked class="rounded accent-[#0D6EFD]" />
+            <span>ตัวเลข (0-9)</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-[#F4F6F9]">
+            <input type="checkbox" id="optSymbol" checked class="rounded accent-[#0D6EFD]" />
+            <span>อักขระพิเศษ (!@#$%)</span>
+          </label>
+        </div>
+
+        <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[#F4F6F9] border border-slate-200 cursor-pointer">
+          <input type="checkbox" id="optNoAmbiguous" checked class="rounded accent-[#0D6EFD]" />
+          <span>ตัดตัวอักษรที่อ่านสับสน (I, l, 1, O, 0)</span>
+        </label>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-[#F4F6F9] flex items-center justify-end gap-2">
+        <button type="button" id="btnCancelPwdPolicy" class="px-4 py-2 rounded-lg border border-slate-200 bg-[#FFFFFF] hover:bg-slate-100 text-xs font-medium text-slate-700 transition">ยกเลิก</button>
+        <button type="button" id="btnSavePwdPolicy" class="px-4 py-2 rounded-lg bg-[#0D6EFD] hover:bg-[#0B5ED7] text-xs font-semibold text-white shadow-sm transition">
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกการตั้งค่า
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'social_onboarding_hub_v1';
+      const SUPPORTED_PLATFORMS = ['Facebook', 'Instagram', 'TikTok', 'X'];
+      const PLATFORM_SIGNUP_URLS = {
+        Facebook: 'https://www.facebook.com/r.php',
+        Instagram: 'https://www.instagram.com/accounts/emailsignup/',
+        TikTok: 'https://www.tiktok.com/signup',
+        X: 'https://x.com/i/flow/signup'
+      };
+      const PLATFORM_LOGIN_URLS = {
+        Facebook: 'https://www.facebook.com/login',
+        Instagram: 'https://www.instagram.com/accounts/login/',
+        TikTok: 'https://www.tiktok.com/login',
+        X: 'https://x.com/i/flow/login'
+      };
+      const BOT_ISSUE_STATUSES = ['WAITING_FOR_OTP', 'WAITING_FOR_CAPTCHA', 'WAITING_FOR_REVIEW', 'MANUAL_ACTION_REQUIRED', 'FAILED', 'BLOCKED'];
+
+      const STATUS_META = {
+        UPLOADED: { label: 'UPLOADED', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
+        VALIDATED: { label: 'VALIDATED', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+        READY: { label: 'READY', cls: 'bg-[#E7F1FF] text-[#0D6EFD] border-[#B6D4FE]' },
+        IN_PROGRESS: { label: 'IN_PROGRESS', cls: 'bg-blue-50 text-blue-800 border-blue-200' },
+        WAITING_FOR_OTP: { label: 'WAITING_FOR_OTP', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+        WAITING_FOR_CAPTCHA: { label: 'WAITING_FOR_CAPTCHA', cls: 'bg-amber-50 text-amber-800 border-amber-300' },
+        WAITING_FOR_REVIEW: { label: 'WAITING_FOR_REVIEW', cls: 'bg-orange-50 text-orange-700 border-orange-200' },
+        SUCCESS: { label: 'SUCCESS', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        FAILED: { label: 'FAILED', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+        BLOCKED: { label: 'BLOCKED', cls: 'bg-red-50 text-red-700 border-red-200' },
+        DUPLICATE: { label: 'DUPLICATE', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
+        MANUAL_ACTION_REQUIRED: { label: 'MANUAL_ACTION_REQUIRED', cls: 'bg-rose-50 text-rose-800 border-rose-300' }
+      };
+
+      const PLATFORM_BADGE = {
+        Facebook: { cls: 'bg-[#E7F1FF] text-[#0D6EFD] border-[#B6D4FE]', icon: 'fa-brands fa-facebook' },
+        Instagram: { cls: 'bg-pink-50 text-pink-700 border-pink-200', icon: 'fa-brands fa-instagram' },
+        TikTok: { cls: 'bg-slate-900 text-white border-slate-900', icon: 'fa-brands fa-tiktok' },
+        X: { cls: 'bg-zinc-100 text-zinc-800 border-zinc-300', icon: 'fa-brands fa-x-twitter' }
+      };
+
+      function nowStr() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function generatePassword(opts = {}) {
+        const length = opts.length || 16;
+        const useUpper = opts.upper !== false;
+        const useLower = opts.lower !== false;
+        const useNumber = opts.number !== false;
+        const useSymbol = opts.symbol !== false;
+        const noAmbig = opts.noAmbig !== false;
+
+        let upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        let lower = 'abcdefghijklmnopqrstuvwxyz';
+        let numbers = '0123456789';
+        let symbols = '!@#$%^&*-_=+?';
+
+        if (noAmbig) {
+          upper = upper.replace(/[IO]/g, '');
+          lower = lower.replace(/[l]/g, '');
+          numbers = numbers.replace(/[01]/g, '');
+        }
+
+        const pools = [];
+        if (useUpper) pools.push(upper);
+        if (useLower) pools.push(lower);
+        if (useNumber) pools.push(numbers);
+        if (useSymbol) pools.push(symbols);
+        if (pools.length === 0) pools.push(lower, numbers);
+
+        const all = pools.join('');
+        const chars = [];
+        const randInt = (max) => {
+          if (window.crypto && window.crypto.getRandomValues) {
+            const arr = new Uint32Array(1);
+            window.crypto.getRandomValues(arr);
+            return arr[0] % max;
+          }
+          return Math.floor(Math.random() * max);
+        };
+
+        pools.forEach((p) => chars.push(p[randInt(p.length)]));
+        while (chars.length < length) {
+          chars.push(all[randInt(all.length)]);
+        }
+        for (let i = chars.length - 1; i > 0; i--) {
+          const j = randInt(i + 1);
+          [chars[i], chars[j]] = [chars[j], chars[i]];
+        }
+        return chars.join('');
+      }
+
+      const AUTO_FIRST_NAMES = ['กิตติพงษ์', 'ธนวัฒน์', 'ณัฐวุฒิ', 'ปิยะนุช', 'สุกัญญา', 'พิมพ์ชนก', 'วรัญญา', 'ภานุวัฒน์', 'ชลธิชา', 'ศุภชัย', 'อรวรรณ', 'จิรายุ'];
+      const AUTO_LAST_NAMES = ['เจริญสุข', 'วงศ์สวัสดิ์', 'รัตนากร', 'ศรีสุวรรณ', 'มณีรัตน์', 'พงศ์พิพัฒน์', 'กิตติกุล', 'สมบูรณ์ผล', 'เลิศปัญญา', 'วัฒนากูล'];
+
+      function autoGenerateProfileFromGmail(email) {
+        const localPart = String(email || 'user').split('@')[0].replace(/[^a-zA-Z0-9._]/g, '').toLowerCase() || 'member';
+        const first = AUTO_FIRST_NAMES[Math.floor(Math.random() * AUTO_FIRST_NAMES.length)];
+        const last = AUTO_LAST_NAMES[Math.floor(Math.random() * AUTO_LAST_NAMES.length)];
+        const year = 1991 + Math.floor(Math.random() * 12);
+        const month = String(1 + Math.floor(Math.random() * 12)).padStart(2, '0');
+        const day = String(1 + Math.floor(Math.random() * 27)).padStart(2, '0');
+        const suffix = Math.floor(10 + Math.random() * 89);
+        return {
+          displayName: `${first} ${last}`,
+          usernamePreferred: `${localPart.slice(0, 14)}_${suffix}`,
+          birthDate: `${year}-${month}-${day}`,
+          country: 'TH',
+          recoveryEmail: email
+        };
+      }
+
+      function makeCredRef(platform, seq) {
+        const code = { Facebook: 'FB', Instagram: 'IG', TikTok: 'TT', X: 'XX' }[platform] || 'SO';
+        return `KV-${code}-${String(seq).padStart(4, '0')}`;
+      }
+
+      function buildDemoState() {
+        const items = [
+          {
+            requestId: 'REQ-2026-001',
+            platform: 'Facebook',
+            email: 'brand.aura@auracare.co.th',
+            displayName: 'Aura Care Official',
+            birthDate: '1994-03-18',
+            country: 'TH',
+            usernamePreferred: 'auracare.th',
+            recoveryEmail: 'it-sec@auracare.co.th',
+            owner: 'นภัสสร',
+            credentialRef: 'KV-FB-0001',
+            status: 'SUCCESS',
+            note: 'ยืนยันอีเมลและเปิด 2FA เรียบร้อยแล้ว',
+            updatedAt: '2026-12-09 09:15:20'
+          },
+          {
+            requestId: 'REQ-2026-002',
+            platform: 'Instagram',
+            email: 'ig.aura@auracare.co.th',
+            displayName: 'Aura Care TH',
+            birthDate: '1994-03-18',
+            country: 'TH',
+            usernamePreferred: 'auracare_official',
+            recoveryEmail: 'it-sec@auracare.co.th',
+            owner: 'นภัสสร',
+            credentialRef: 'KV-IG-0002',
+            status: 'WAITING_FOR_OTP',
+            note: 'ส่งรหัส OTP ไปที่อีเมลแล้ว รอเจ้าหน้าที่กรอกยืนยัน',
+            updatedAt: '2026-12-09 10:02:11'
+          },
+          {
+            requestId: 'REQ-2026-003',
+            platform: 'TikTok',
+            email: 'shop.kloom@kloomhome.com',
+            displayName: 'Kloom Home Decor',
+            birthDate: '1996-07-22',
+            country: 'TH',
+            usernamePreferred: 'kloomhome.th',
+            recoveryEmail: 'ops@kloomhome.com',
+            owner: 'ธนากร',
+            credentialRef: 'KV-TT-0003',
+            status: 'WAITING_FOR_CAPTCHA',
+            note: 'พบ Puzzle CAPTCHA ระหว่างสมัคร รอเจ้าหน้าที่ดำเนินการต่อ',
+            updatedAt: '2026-12-09 10:25:40'
+          },
+          {
+            requestId: 'REQ-2026-004',
+            platform: 'X',
+            email: 'news@finpulse.io',
+            displayName: 'FinPulse Daily',
+            birthDate: '1992-11-05',
+            country: 'TH',
+            usernamePreferred: 'finpulse_th',
+            recoveryEmail: 'admin@finpulse.io',
+            owner: 'ธนากร',
+            credentialRef: 'KV-XX-0004',
+            status: 'READY',
+            note: 'ตรวจข้อมูลครบถ้วน พร้อมให้เจ้าหน้าที่เปิดหน้าสมัคร',
+            updatedAt: '2026-12-09 10:40:00'
+          },
+          {
+            requestId: 'REQ-2026-005',
+            platform: 'Facebook',
+            email: 'hello@siamroast.co.th',
+            displayName: 'Siam Roast Coffee',
+            birthDate: '1995-01-30',
+            country: 'TH',
+            usernamePreferred: 'siamroastcoffee',
+            recoveryEmail: 'sec@siamroast.co.th',
+            owner: 'ปวีณา',
+            credentialRef: '',
+            status: 'UPLOADED',
+            note: 'ยังไม่ได้สุ่มรหัสผ่านใน Key Vault',
+            updatedAt: '2026-12-09 11:05:12'
+          },
+          {
+            requestId: 'REQ-2026-006',
+            platform: 'Instagram',
+            email: 'studio@siamroast.co.th',
+            displayName: 'Siam Roast Studio',
+            birthDate: '1995-01-30',
+            country: 'TH',
+            usernamePreferred: 'siamroast.studio',
+            recoveryEmail: 'sec@siamroast.co.th',
+            owner: 'ปวีณา',
+            credentialRef: 'KV-IG-0005',
+            status: 'IN_PROGRESS',
+            note: 'เจ้าหน้าที่กำลังกรอกข้อมูลโปรไฟล์',
+            updatedAt: '2026-12-09 11:18:33'
+          },
+          {
+            requestId: 'REQ-2026-007',
+            platform: 'TikTok',
+            email: 'promo@urbangear.th',
+            displayName: 'UrbanGear Outdoor',
+            birthDate: '1993-09-10',
+            country: 'TH',
+            usernamePreferred: 'urbangear_th',
+            recoveryEmail: 'it@urbangear.th',
+            owner: 'นภัสสร',
+            credentialRef: 'KV-TT-0006',
+            status: 'SUCCESS',
+            note: 'ลงทะเบียนสำเร็จและบันทึก Backup Code แล้ว',
+            updatedAt: '2026-12-09 11:42:05'
+          },
+          {
+            requestId: 'REQ-2026-008',
+            platform: 'Facebook',
+            email: 'brand.aura@auracare.co.th',
+            displayName: 'Aura Care Backup',
+            birthDate: '1994-03-18',
+            country: 'TH',
+            usernamePreferred: 'auracare.backup',
+            recoveryEmail: 'it-sec@auracare.co.th',
+            owner: 'ปวีณา',
+            credentialRef: '',
+            status: 'DUPLICATE',
+            note: 'ตรวจพบ Platform + Email ซ้ำกับ REQ-2026-001',
+            updatedAt: '2026-12-09 12:01:49'
+          },
+          {
+            requestId: 'REQ-2026-009',
+            platform: 'X',
+            email: 'support@veloxpay.co.th',
+            displayName: 'VeloxPay Help',
+            birthDate: '1991-06-12',
+            country: 'TH',
+            usernamePreferred: 'veloxpay_help',
+            recoveryEmail: 'ops@veloxpay.co.th',
+            owner: 'ธนากร',
+            credentialRef: 'KV-XX-0007',
+            status: 'MANUAL_ACTION_REQUIRED',
+            note: 'ระบบแพลตฟอร์มขอเบอร์โทรศัพท์ยืนยันเพิ่มเติม',
+            updatedAt: '2026-12-09 13:10:22'
+          }
+        ];
+
+        const vault = {};
+        items.forEach((it) => {
+          if (it.credentialRef) {
+            vault[it.credentialRef] = {
+              ref: it.credentialRef,
+              requestId: it.requestId,
+              platform: it.platform,
+              email: it.email,
+              password: generatePassword({ length: 16 }),
+              createdAt: it.updatedAt
+            };
+          }
+        });
+
+        const auditLogs = [
+          { time: '2026-12-09 13:10:22', type: 'STATUS_CHANGE', actor: 'ธนากร', ref: 'REQ-2026-009', detail: 'เปลี่ยนสถานะเป็น MANUAL_ACTION_REQUIRED (ขอเบอร์ยืนยันเพิ่มเติม)' },
+          { time: '2026-12-09 12:01:49', type: 'VALIDATE', actor: 'ระบบตรวจซ้ำ', ref: 'REQ-2026-008', detail: 'ทำเครื่องหมาย DUPLICATE เนื่องจากซ้ำกับ REQ-2026-001 (Facebook + brand.aura@auracare.co.th)' },
+          { time: '2026-12-09 11:42:05', type: 'STATUS_CHANGE', actor: 'นภัสสร', ref: 'REQ-2026-007', detail: 'เปลี่ยนสถานะเป็น SUCCESS (TikTok)' },
+          { time: '2026-12-09 10:25:40', type: 'STATUS_CHANGE', actor: 'ธนากร', ref: 'REQ-2026-003', detail: 'หยุดรอเจ้าหน้าที่แก้ CAPTCHA (WAITING_FOR_CAPTCHA)' },
+          { time: '2026-12-09 09:15:20', type: 'STATUS_CHANGE', actor: 'นภัสสร', ref: 'REQ-2026-001', detail: 'ลงทะเบียน Facebook สำเร็จและยืนยัน 2FA' },
+          { time: '2026-12-09 09:00:00', type: 'SYSTEM', actor: 'ระบบ', ref: 'INIT', detail: 'โหลดชุดข้อมูลตัวอย่างเริ่มต้น 9 รายการ พร้อม Key Vault 7 รายการ' }
+        ];
+
+        return { items, vault, auditLogs, nextVaultSeq: 8, nextReqSeq: 10 };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.items) && parsed.vault && Array.isArray(parsed.auditLogs)) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // ignore storage errors
+        }
+        return buildDemoState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
+
+      let state = loadState();
+      let currentUser = null;
+      let activeTab = 'overview';
+      let filterPlatform = 'ALL';
+      let filterStatus = 'ALL';
+      let searchQuery = '';
+      let vaultSearch = '';
+      let auditFilter = 'ALL';
+      let stagingRows = [];
+      let revealedVaultRefs = new Set();
+      let currentAssistId = null;
+      let assistPwdVisible = false;
+      let currentAccViewId = null;
+      let accViewPwdVisible = false;
+      let workerRunning = false;
+      let workerTimer = null;
+      let workerProcessedCount = 0;
+      let workerInitialTotal = 0;
+      let platformChart = null;
+      let statusChart = null;
+
+      function actorName() {
+        return currentUser || 'เจ้าหน้าที่';
+      }
+
+      function addAudit(type, actor, ref, detail) {
+        state.auditLogs.unshift({
+          time: nowStr(),
+          type,
+          actor,
+          ref,
+          detail
+        });
+        if (state.auditLogs.length > 300) state.auditLogs.length = 300;
+      }
+
+      function showToast(message, tone = 'info') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          info: 'bg-slate-900 text-white',
+          success: 'bg-emerald-600 text-white',
+          warn: 'bg-amber-600 text-white',
+          error: 'bg-rose-600 text-white'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center justify-between gap-3 animate-fade ${colors[tone] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(successMsg || 'คัดลอกแล้ว', 'success');
+          } catch (e) {
+            showToast('ไม่สามารถคัดลอกได้อัตโนมัติ', 'error');
+          }
+          ta.remove();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg || 'คัดลอกแล้ว', 'success'),
+            fallback
+          );
+        } else {
+          fallback();
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+      }
+
+      function getSavedPwdPolicy() {
+        if (!state.pwdPolicy) {
+          state.pwdPolicy = { length: 16, upper: true, lower: true, number: true, symbol: true, noAmbig: true };
+        }
+        return state.pwdPolicy;
+      }
+
+      function getModalPwdOptions() {
+        return {
+          length: parseInt(document.getElementById('pwdLengthRange').value, 10) || 16,
+          upper: document.getElementById('optUpper').checked,
+          lower: document.getElementById('optLower').checked,
+          number: document.getElementById('optNumber').checked,
+          symbol: document.getElementById('optSymbol').checked,
+          noAmbig: document.getElementById('optNoAmbiguous').checked
+        };
+      }
+
+      function getCurrentPwdOptions() {
+        return getSavedPwdPolicy();
+      }
+
+      function renderSavedPolicySummary() {
+        const p = getSavedPwdPolicy();
+        const parts = [];
+        if (p.upper) parts.push('A-Z');
+        if (p.lower) parts.push('a-z');
+        if (p.number) parts.push('0-9');
+        if (p.symbol) parts.push('สัญลักษณ์');
+        const ambig = p.noAmbig ? ' • ตัดอักขระสับสน' : '';
+        const el = document.getElementById('savedPolicySummary');
+        if (el) el.textContent = `${p.length} ตัวอักษร • ${parts.join(', ') || 'a-z, 0-9'}${ambig}`;
+      }
+
+      function ensureCredentialForItem(item, forceRotate = false) {
+        if (item.credentialRef && state.vault[item.credentialRef] && !forceRotate) {
+          return item.credentialRef;
+        }
+        const opts = getCurrentPwdOptions();
+        const pwd = generatePassword(opts);
+        const ref = item.credentialRef || makeCredRef(item.platform, state.nextVaultSeq++);
+        item.credentialRef = ref;
+        state.vault[ref] = {
+          ref,
+          requestId: item.requestId,
+          platform: item.platform,
+          email: item.email,
+          password: pwd,
+          createdAt: nowStr()
+        };
+        return ref;
+      }
+
+      // ---- AUTH FLOW ----
+      function openSidebarDrawer() {
+        document.getElementById('appSidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.remove('hidden');
+      }
+      function closeSidebarDrawer() {
+        document.getElementById('appSidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      }
+
+      function enterDashboard(username) {
+        currentUser = username;
+        document.getElementById('currentUserBadge').textContent = username;
+        document.getElementById('userAvatarInitials').textContent = username.slice(0, 2).toUpperCase();
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        addAudit('SYSTEM', username, 'AUTH', `เข้าสู่ระบบ Social Onboarding Hub`);
+        switchTab('overview');
+        renderAll();
+        showToast(`ยินดีต้อนรับ ${username}`, 'success');
+      }
+
+      function logoutToLogin() {
+        stopQueueWorker(true);
+        closeSidebarDrawer();
+        if (currentUser) {
+          addAudit('SYSTEM', currentUser, 'AUTH', 'ออกจากระบบ');
+          saveState();
+        }
+        currentUser = null;
+        document.getElementById('appView').classList.add('hidden');
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('loginError').classList.add('hidden');
+        showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+      }
+
+      // รายการ License Key ตัวอย่าง (สามารถเชื่อม Lemon Squeezy / Keygen API ได้ในฟังก์ชันนี้)
+      const VALID_DEMO_KEYS = ['SOH-PRO-2026-0001', 'SOH-PRO-2026-0002', 'SOH-TRIAL-2026'];
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const user = document.getElementById('loginUsername').value.trim();
+        const pass = document.getElementById('loginPassword').value.trim();
+        const licKey = (document.getElementById('loginLicenseKey')?.value || '').trim().toUpperCase();
+        const errEl = document.getElementById('loginError');
+        if (!user || !pass || !licKey) {
+          errEl.textContent = 'กรุณากรอก Username, Password และ License Key ให้ครบถ้วน';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!VALID_DEMO_KEYS.includes(licKey)) {
+          errEl.textContent = 'License Key ไม่ถูกต้องหรือหมดอายุ (คีย์ทดลอง: SOH-PRO-2026-0001)';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        enterDashboard(user);
+      });
+
+      // ---- QUEUE WORKER ENGINE (START / PAUSE / RUN SINGLE) ----
+      function updateWorkerUI(statusText, pct) {
+        const badge = document.getElementById('workerStateBadge');
+        const textEl = document.getElementById('workerStatusText');
+        const startBtn = document.getElementById('btnStartQueue');
+        const pauseBtn = document.getElementById('btnPauseQueue');
+        const progWrap = document.getElementById('workerProgressWrap');
+        const progBar = document.getElementById('workerProgressBar');
+        const iconBox = document.getElementById('workerPulseIcon');
+
+        if (workerRunning) {
+          badge.textContent = 'กำลังทำงานเบื้องหลัง...';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 animate-pulse';
+          startBtn.classList.add('hidden');
+          pauseBtn.classList.remove('hidden');
+          progWrap.classList.remove('hidden');
+          iconBox.className = 'w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm';
+        } else {
+          const runnable = state.items.filter((x) => ['READY', 'VALIDATED', 'UPLOADED'].includes(x.status)).length;
+          badge.textContent = runnable > 0 ? `รอเริ่มงาน ${runnable} รายการ` : 'คิวพร้อมทำครบแล้ว';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+          startBtn.classList.remove('hidden');
+          pauseBtn.classList.add('hidden');
+          progWrap.classList.add('hidden');
+          iconBox.className = 'w-11 h-11 rounded-xl bg-[#E7F1FF] text-[#0D6EFD] flex items-center justify-center shrink-0';
+        }
+        const sDot = document.getElementById('sidebarRunnerDot');
+        const sText = document.getElementById('sidebarRunnerText');
+        if (sDot && sText) {
+          if (workerRunning) {
+            sDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
+            sText.textContent = 'Queue Runner: กำลังทำงาน...';
+          } else {
+            sDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+            sText.textContent = 'Queue Runner: พร้อมทำงาน';
+          }
+        }
+        if (statusText) textEl.textContent = statusText;
+        if (typeof pct === 'number') progBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      }
+
+      function stopQueueWorker(silent = false) {
+        if (workerTimer) {
+          clearTimeout(workerTimer);
+          workerTimer = null;
+        }
+        const wasRunning = workerRunning;
+        workerRunning = false;
+        // Revert any mid-flight IN_PROGRESS back to READY if paused manually
+        if (wasRunning && !silent) {
+          state.items.forEach((it) => {
+            if (it.status === 'IN_PROGRESS') {
+              it.status = 'READY';
+              it.note = 'หยุดชั่วคราวโดยผู้ดูแล รอกดเริ่มงานต่อ';
+              it.updatedAt = nowStr();
+            }
+          });
+          addAudit('SYSTEM', actorName(), 'WORKER', 'หยุดการทำงานคิวเบื้องหลังชั่วคราว');
+          renderAll();
+          showToast('หยุดการทำงานคิวชั่วคราวแล้ว', 'warn');
+        }
+        updateWorkerUI('กดปุ่ม "เริ่มทำงานทั้งคิว" เพื่อให้ระบบทยอยลงทะเบียนรายการที่พร้อมทำอัตโนมัติ', 0);
+      }
+
+      function finalizeItemRun(item, continueQueue) {
+        const roll = Math.random();
+        if (roll < 0.6) {
+          item.status = 'SUCCESS';
+          item.note = 'บอทลงทะเบียนเบื้องหลังสำเร็จ พร้อมออก Report & รหัส Login';
+          item.updatedAt = nowStr();
+          addAudit('STATUS_CHANGE', 'ระบบเบื้องหลัง', item.requestId, `สมัคร ${item.platform} (${item.email}) สำเร็จอัตโนมัติ (SUCCESS)`);
+          showToast(`${item.requestId} สมัครสำเร็จแล้ว! กดดู Report ได้ทันที`, 'success');
+        } else if (roll < 0.85) {
+          item.status = 'WAITING_FOR_OTP';
+          item.note = `แพลตฟอร์มส่งรหัส OTP ไปที่ ${item.email} แล้ว — กรุณากด "เปิดหน้าจอกรอก OTP"`;
+          item.updatedAt = nowStr();
+          addAudit('STATUS_CHANGE', 'ระบบเบื้องหลัง', item.requestId, `หยุดรอผู้ใช้กรอก OTP (WAITING_FOR_OTP)`);
+          showToast(`${item.requestId} ติด OTP! กดปุ่ม "เปิดหน้าจอกรอก OTP" เพื่อทำต่อ`, 'warn');
+        } else {
+          item.status = 'WAITING_FOR_CAPTCHA';
+          item.note = 'พบหน้าจอ CAPTCHA ระหว่างสมัคร — กรุณากด "ดูหน้าจอ / ทำต่อแทนบอท"';
+          item.updatedAt = nowStr();
+          addAudit('STATUS_CHANGE', 'ระบบเบื้องหลัง', item.requestId, `หยุดรอผู้ใช้แก้ CAPTCHA (WAITING_FOR_CAPTCHA)`);
+          showToast(`${item.requestId} ติด CAPTCHA! กดปุ่มดูหน้าจอเพื่อทำต่อ`, 'warn');
+        }
+
+        workerProcessedCount++;
+        renderAll();
+
+        if (continueQueue && workerRunning) {
+          const pct = workerInitialTotal > 0 ? Math.round((workerProcessedCount / workerInitialTotal) * 100) : 100;
+          updateWorkerUI(`ดำเนินการแล้ว ${workerProcessedCount}/${workerInitialTotal} รายการ — กำลังดึงรายการถัดไป...`, pct);
+          workerTimer = setTimeout(processNextQueueItem, 650);
+        } else if (!continueQueue) {
+          updateWorkerUI();
+        }
+      }
+
+      function processNextQueueItem() {
+        if (!workerRunning) return;
+        const nextItem = state.items.find((x) => ['READY', 'VALIDATED', 'UPLOADED'].includes(x.status));
+        if (!nextItem) {
+          workerRunning = false;
+          workerTimer = null;
+          addAudit('SYSTEM', actorName(), 'WORKER', `รันคิวครบทุกรายการที่พร้อมทำแล้ว (${workerProcessedCount} รายการ)`);
+          renderAll();
+          updateWorkerUI(`รันคิวครบทุกรายการแล้ว (${workerProcessedCount} รายการ) — ตรวจดู Report หรือกดกรอก OTP ในรายการที่ค้างได้เลย`, 100);
+          showToast('รันงานคิวครบทุกรายการที่พร้อมทำแล้ว!', 'success');
+          return;
+        }
+
+        ensureCredentialForItem(nextItem, false);
+        nextItem.status = 'IN_PROGRESS';
+        nextItem.note = 'บอทกำลังกรอกข้อมูลที่สุ่มไว้เบื้องหลัง...';
+        nextItem.updatedAt = nowStr();
+        const pct = workerInitialTotal > 0 ? Math.round(((workerProcessedCount + 0.4) / workerInitialTotal) * 100) : 50;
+        renderAll();
+        updateWorkerUI(`กำลังลงทะเบียน ${nextItem.requestId} (${nextItem.platform} • ${nextItem.email}) อยู่เบื้องหลัง...`, pct);
+
+        workerTimer = setTimeout(() => {
+          if (!workerRunning) return;
+          finalizeItemRun(nextItem, true);
+        }, 1800);
+      }
+
+      function startQueueWorker() {
+        if (workerRunning) return;
+        const runnable = state.items.filter((x) => ['READY', 'VALIDATED', 'UPLOADED'].includes(x.status));
+        if (runnable.length === 0) {
+          showToast('ไม่มีรายการสถานะพร้อมทำ (READY/UPLOADED) ในคิว ลองอัปโหลดหรือเพิ่ม Gmail ใหม่ก่อนครับ', 'warn');
+          return;
+        }
+        workerRunning = true;
+        workerProcessedCount = 0;
+        workerInitialTotal = runnable.length;
+        addAudit('SYSTEM', actorName(), 'WORKER', `กดเริ่มทำงานคิวเบื้องหลัง (${runnable.length} รายการ)`);
+        updateWorkerUI(`เริ่มรันงานทั้งหมด ${runnable.length} รายการ...`, 5);
+        processNextQueueItem();
+      }
+
+      function runSingleItem(requestId) {
+        if (workerRunning) {
+          showToast('ระบบกำลังรันงานทั้งคิวอยู่แล้ว', 'info');
+          return;
+        }
+        const item = state.items.find((x) => x.requestId === requestId);
+        if (!item) return;
+        ensureCredentialForItem(item, false);
+        item.status = 'IN_PROGRESS';
+        item.note = 'บอทกำลังกรอกข้อมูลที่สุ่มไว้เบื้องหลัง...';
+        item.updatedAt = nowStr();
+        addAudit('SYSTEM', actorName(), item.requestId, `สั่งเริ่มรันเฉพาะรายการ ${item.requestId} (${item.platform})`);
+        renderAll();
+        showToast(`กำลังเริ่มลงทะเบียน ${item.requestId} เบื้องหลัง...`, 'info');
+        setTimeout(() => {
+          if (item.status === 'IN_PROGRESS') {
+            finalizeItemRun(item, false);
+          }
+        }, 1600);
+      }
+
+      document.getElementById('btnStartQueue').addEventListener('click', startQueueWorker);
+      document.getElementById('btnPauseQueue').addEventListener('click', () => stopQueueWorker(false));
+
+      document.getElementById('btnLogout').addEventListener('click', logoutToLogin);
+
+      // ---- RENDER KPIs ----
+      function renderKPIs() {
+        const total = state.items.length;
+        const success = state.items.filter((x) => x.status === 'SUCCESS').length;
+        const waiting = state.items.filter((x) => ['WAITING_FOR_OTP', 'WAITING_FOR_CAPTCHA', 'WAITING_FOR_REVIEW'].includes(x.status)).length;
+        const ready = state.items.filter((x) => ['READY', 'IN_PROGRESS', 'VALIDATED', 'UPLOADED'].includes(x.status)).length;
+        const issues = state.items.filter((x) => ['DUPLICATE', 'FAILED', 'BLOCKED', 'MANUAL_ACTION_REQUIRED'].includes(x.status)).length;
+
+        const platSet = new Set(state.items.map((x) => x.platform));
+        const pct = total > 0 ? Math.round((success / total) * 100) : 0;
+
+        document.getElementById('kpiTotal').textContent = total;
+        document.getElementById('kpiPlatforms').textContent = `${platSet.size} แพลตฟอร์ม`;
+        document.getElementById('kpiSuccess').textContent = success;
+        document.getElementById('kpiSuccessRate').textContent = `${pct}% ของทั้งหมด`;
+        document.getElementById('kpiWaiting').textContent = waiting;
+        document.getElementById('kpiReady').textContent = ready;
+        document.getElementById('kpiIssues').textContent = issues;
+        const bq = document.getElementById('navBadgeQueue');
+        const bv = document.getElementById('navBadgeVault');
+        if (bq) bq.textContent = total;
+        if (bv) bv.textContent = Object.keys(state.vault).length;
+      }
+
+      // ---- RENDER CHARTS ----
+      function renderCharts() {
+        if (typeof Chart === 'undefined' || !currentUser) return;
+
+        const platCounts = SUPPORTED_PLATFORMS.map((p) => state.items.filter((x) => x.platform === p).length);
+        const platCtx = document.getElementById('platformChart').getContext('2d');
+        if (platformChart) platformChart.destroy();
+        platformChart = new Chart(platCtx, {
+          type: 'bar',
+          data: {
+            labels: SUPPORTED_PLATFORMS,
+            datasets: [{
+              label: 'จำนวนรายการ',
+              data: platCounts,
+              backgroundColor: ['#0D6EFD', '#DB2777', '#0F172A', '#475569'],
+              borderRadius: 8,
+              maxBarThickness: 44
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#F1F5F9' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+
+        const statusGroups = [
+          { label: 'สำเร็จ (SUCCESS)', color: '#10B981', count: state.items.filter((x) => x.status === 'SUCCESS').length },
+          { label: 'รอ OTP/CAPTCHA/Review', color: '#F59E0B', count: state.items.filter((x) => ['WAITING_FOR_OTP', 'WAITING_FOR_CAPTCHA', 'WAITING_FOR_REVIEW'].includes(x.status)).length },
+          { label: 'พร้อมทำ / กำลังทำ', color: '#0D6EFD', count: state.items.filter((x) => ['READY', 'IN_PROGRESS', 'VALIDATED', 'UPLOADED'].includes(x.status)).length },
+          { label: 'ซ้ำ / ติดปัญหา', color: '#F43F5E', count: state.items.filter((x) => ['DUPLICATE', 'FAILED', 'BLOCKED', 'MANUAL_ACTION_REQUIRED'].includes(x.status)).length }
+        ];
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        if (statusChart) statusChart.destroy();
+        statusChart = new Chart(statusCtx, {
+          type: 'doughnut',
+          data: {
+            labels: statusGroups.map((g) => g.label),
+            datasets: [{
+              data: statusGroups.map((g) => g.count),
+              backgroundColor: statusGroups.map((g) => g.color),
+              borderWidth: 2,
+              borderColor: '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { boxWidth: 10, font: { size: 11 } }
+              }
+            }
+          }
+        });
+      }
+
+      // ---- RENDER QUEUE TABLE ----
+      function renderQueueTable() {
+        const tbody = document.getElementById('queueTableBody');
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = state.items.filter((it) => {
+          if (filterPlatform !== 'ALL' && it.platform !== filterPlatform) return false;
+          if (filterStatus !== 'ALL' && it.status !== filterStatus) return false;
+          if (q) {
+            const hay = `${it.requestId} ${it.platform} ${it.email} ${it.displayName} ${it.owner} ${it.credentialRef} ${it.note}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('tableCountLabel').textContent = `แสดง ${filtered.length} จาก ${state.items.length} รายการ`;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="py-10 text-center text-slate-400 text-sm">ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา</td>
+            </tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((it) => {
+          const st = STATUS_META[it.status] || { label: it.status, cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+          const pInfo = PLATFORM_BADGE[it.platform] || { cls: 'bg-slate-100 text-slate-700 border-slate-200', icon: 'fa-solid fa-globe' };
+          const bgInfoHtml = it.credentialRef
+            ? `<span class="inline-flex items-center gap-1 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-medium"><i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>สุ่มข้อมูล &amp; รหัสพร้อมแล้ว</span>`
+            : `<button type="button" data-action="gen-pwd" data-id="${escapeHtml(it.requestId)}" class="text-xs font-medium text-[#0D6EFD] hover:text-[#0B5ED7] underline">เตรียมข้อมูลเบื้องหลัง</button>`;
+
+          let actionBtnHtml = '';
+          if (it.status === 'SUCCESS') {
+            actionBtnHtml = `<button type="button" data-action="view-account" data-id="${escapeHtml(it.requestId)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium shadow-xs transition">
+                  <i class="fa-solid fa-file-lines text-[11px]"></i>
+                  <span>ดู Report &amp; รหัส Login</span>
+                </button>`;
+          } else if (it.status === 'WAITING_FOR_OTP') {
+            actionBtnHtml = `<button type="button" data-action="takeover" data-id="${escapeHtml(it.requestId)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-xs transition">
+                  <i class="fa-solid fa-mobile-screen-button text-[11px]"></i>
+                  <span>เปิดหน้าจอกรอก OTP</span>
+                </button>`;
+          } else if (BOT_ISSUE_STATUSES.includes(it.status)) {
+            actionBtnHtml = `<button type="button" data-action="takeover" data-id="${escapeHtml(it.requestId)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium shadow-xs transition">
+                  <i class="fa-solid fa-desktop text-[11px]"></i>
+                  <span>ดูหน้าจอ / ทำต่อแทนบอท</span>
+                </button>`;
+          } else if (it.status === 'DUPLICATE') {
+            actionBtnHtml = `<button type="button" data-action="assist" data-id="${escapeHtml(it.requestId)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-medium transition">
+                  <i class="fa-solid fa-clone text-[11px]"></i>
+                  <span>ตรวจรายการซ้ำ</span>
+                </button>`;
+          } else if (it.status === 'IN_PROGRESS') {
+            actionBtnHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E7F1FF] text-[#0D6EFD] text-xs font-semibold">
+                  <i class="fa-solid fa-spinner fa-spin text-[11px]"></i>
+                  <span>กำลังสมัครเบื้องหลัง...</span>
+                </span>`;
+          } else {
+            actionBtnHtml = `<button type="button" data-action="run-single" data-id="${escapeHtml(it.requestId)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0D6EFD] hover:bg-[#0B5ED7] text-white text-xs font-medium shadow-xs transition">
+                  <i class="fa-solid fa-play text-[10px]"></i>
+                  <span>เริ่มรันรายการนี้</span>
+                </button>`;
+          }
+
+          return `
+            <tr class="hover:bg-[#F4F6F9]/70 transition">
+              <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(it.requestId)}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${pInfo.cls}">
+                  <i class="${pInfo.icon} text-[11px]"></i>
+                  <span>${escapeHtml(it.platform)}</span>
+                </span>
+              </td>
+              <td class="py-3 px-4">
+                <div class="font-mono text-xs font-semibold text-slate-900">${escapeHtml(it.email)}</div>
+                <div class="text-[11px] text-slate-400">ผู้รับผิดชอบ: ${escapeHtml(it.owner || '-')}</div>
+              </td>
+              <td class="py-3 px-4 whitespace-nowrap">${bgInfoHtml}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${st.cls}">${escapeHtml(st.label)}</span>
+              </td>
+              <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate" title="${escapeHtml(it.note || '')}">${escapeHtml(it.note || '-')}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                ${actionBtnHtml}
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      // ---- RENDER VAULT TABLE ----
+      function renderVaultTable() {
+        const tbody = document.getElementById('vaultTableBody');
+        const q = vaultSearch.trim().toLowerCase();
+        const entries = Object.values(state.vault).filter((v) => {
+          if (!q) return true;
+          return `${v.ref} ${v.requestId} ${v.platform} ${v.email}`.toLowerCase().includes(q);
+        });
+
+        if (entries.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">ยังไม่มีรายการรหัสผ่านใน Key Vault</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = entries.map((v) => {
+          const isShown = revealedVaultRefs.has(v.ref);
+          const pwdText = isShown ? escapeHtml(v.password) : '••••••••••••••••';
+          return `
+            <tr class="hover:bg-[#F4F6F9]/70 transition">
+              <td class="py-3 px-4 font-mono font-semibold text-[#0D6EFD] whitespace-nowrap">${escapeHtml(v.ref)}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <div class="font-mono font-medium text-slate-800">${escapeHtml(v.requestId)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(v.platform)}</div>
+              </td>
+              <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(v.email)}</td>
+              <td class="py-3 px-4 font-mono text-slate-800 whitespace-nowrap">${pwdText}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                <button type="button" data-vault-action="toggle" data-ref="${escapeHtml(v.ref)}" class="px-2 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium transition">${isShown ? 'ซ่อน' : 'เปิดดู'}</button>
+                <button type="button" data-vault-action="copy" data-ref="${escapeHtml(v.ref)}" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-medium transition">คัดลอก</button>
+                <button type="button" data-vault-action="rotate" data-ref="${escapeHtml(v.ref)}" class="px-2 py-1 rounded-md bg-[#E7F1FF] hover:bg-[#D0E4FF] text-[#0D6EFD] font-medium transition">สุ่มใหม่</button>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      // ---- RENDER AUDIT LOG ----
+      function renderAuditTable() {
+        const tbody = document.getElementById('auditTableBody');
+        const logs = state.auditLogs.filter((l) => auditFilter === 'ALL' || l.type === auditFilter);
+
+        const typeColors = {
+          IMPORT: 'bg-[#E7F1FF] text-[#0D6EFD]',
+          VALIDATE: 'bg-purple-50 text-purple-700',
+          PASSWORD_GEN: 'bg-sky-50 text-sky-700',
+          VAULT_ACCESS: 'bg-amber-50 text-amber-800',
+          STATUS_CHANGE: 'bg-emerald-50 text-emerald-700',
+          EXPORT: 'bg-slate-100 text-slate-700',
+          SYSTEM: 'bg-slate-100 text-slate-600'
+        };
+
+        if (logs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">ไม่พบประวัติกิจกรรมในหมวดหมู่นี้</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = logs.map((l) => `
+          <tr class="hover:bg-[#F4F6F9]/70">
+            <td class="py-2.5 px-4 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(l.time)}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${typeColors[l.type] || 'bg-slate-100 text-slate-700'}">${escapeHtml(l.type)}</span>
+            </td>
+            <td class="py-2.5 px-4 font-medium text-slate-800 whitespace-nowrap">${escapeHtml(l.actor)}</td>
+            <td class="py-2.5 px-4 font-mono text-slate-700 whitespace-nowrap">${escapeHtml(l.ref)}</td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(l.detail)}</td>
+          </tr>`).join('');
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderQueueTable();
+        renderVaultTable();
+        renderAuditTable();
+        if (activeTab === 'overview' && currentUser) {
+          renderCharts();
+        }
+        if (!workerRunning) updateWorkerUI();
+        saveState();
+      }
+
+      // ---- TAB SWITCHING ----
+      const TAB_TITLES = {
+        overview: 'แดชบอร์ดภาพรวม',
+        queue: 'คิวลงทะเบียน & Queue Runner',
+        upload: 'อัปโหลดไฟล์ Gmail & ตรวจซ้ำ',
+        vault: 'Key Vault (คลังรหัสผ่าน)',
+        audit: 'บันทึกประวัติการใช้งาน (Audit Log)'
+      };
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        const panel = document.getElementById(`tab-${tab}`);
+        if (panel) panel.classList.remove('hidden');
+
+        const titleEl = document.getElementById('pageHeaderTitle');
+        if (titleEl) titleEl.textContent = TAB_TITLES[tab] || 'Social Onboarding Hub';
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const isAct = btn.dataset.tab === tab;
+          btn.className = isAct
+            ? 'nav-tab w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all bg-[#E7F1FF] text-[#0D6EFD] border-l-4 border-[#0D6EFD]'
+            : 'nav-tab w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-[#F4F6F9] hover:text-slate-900 border-l-4 border-transparent';
+        });
+
+        closeSidebarDrawer();
+        if (tab === 'overview') renderCharts();
+      }
+
+      // ---- UPLOAD & DUPLICATE VALIDATION ----
+      function validateStagingRows(rawRows) {
+        const existingReqIds = new Set(state.items.map((x) => x.requestId.toLowerCase()));
+        const existingPlatEmail = new Set(state.items.map((x) => `${x.platform.toLowerCase()}|${x.email.toLowerCase()}`));
+        const seenReqIds = new Set();
+        const seenPlatEmail = new Set();
+        const targetPlatform = (document.getElementById('uploadTargetPlatform') && document.getElementById('uploadTargetPlatform').value) || 'Facebook';
+
+        stagingRows = rawRows.map((row, idx) => {
+          const getVal = (...keys) => {
+            for (const k of keys) {
+              const found = Object.keys(row).find((rk) => rk.trim().toLowerCase() === k.toLowerCase());
+              if (found && row[found] != null && String(row[found]).trim() !== '') {
+                return String(row[found]).trim();
+              }
+            }
+            return '';
+          };
+
+          const firstColVal = Object.values(row).find((v) => String(v || '').includes('@')) || '';
+          const email = getVal('Gmail', 'Email', 'อีเมล') || String(firstColVal).trim();
+          const requestId = getVal('RequestId', 'request_id', 'ID') || `REQ-2026-${String(state.nextReqSeq + idx).padStart(3, '0')}`;
+          const platformRaw = getVal('Platform', 'แพลตฟอร์ม') || targetPlatform;
+          const platform = SUPPORTED_PLATFORMS.find((p) => p.toLowerCase() === platformRaw.toLowerCase()) || targetPlatform;
+
+          const autoProfile = autoGenerateProfileFromGmail(email);
+          const displayName = getVal('DisplayName', 'Name', 'ชื่อ') || autoProfile.displayName;
+          const birthDate = getVal('BirthDate', 'DOB') || autoProfile.birthDate;
+          const country = (getVal('Country') || autoProfile.country).toUpperCase();
+          const usernamePreferred = getVal('UsernamePreferred', 'Username') || autoProfile.usernamePreferred;
+          const recoveryEmail = getVal('RecoveryEmail') || autoProfile.recoveryEmail;
+          const owner = getVal('Owner', 'ผู้รับผิดชอบ') || actorName();
+
+          const errors = [];
+          let resultStatus = 'READY';
+
+          if (!isValidEmail(email)) {
+            errors.push('รูปแบบ Gmail ไม่ถูกต้อง');
+            resultStatus = 'FAILED';
+          }
+
+          const reqKey = requestId.toLowerCase();
+          const peKey = `${platform.toLowerCase()}|${email.toLowerCase()}`;
+          if (existingReqIds.has(reqKey) || seenReqIds.has(reqKey)) {
+            errors.push('RequestId ซ้ำ');
+            resultStatus = 'DUPLICATE';
+          } else if (email && (existingPlatEmail.has(peKey) || seenPlatEmail.has(peKey))) {
+            errors.push('Platform + Gmail ซ้ำในระบบหรือไฟล์');
+            resultStatus = 'DUPLICATE';
+          }
+
+          seenReqIds.add(reqKey);
+          if (email) seenPlatEmail.add(peKey);
+
+          return {
+            requestId,
+            platform,
+            email,
+            displayName,
+            birthDate,
+            country,
+            usernamePreferred,
+            recoveryEmail,
+            owner,
+            resultStatus,
+            detail: errors.length > 0 ? errors.join(' • ') : 'สุ่มชื่อ วันเกิด Username และรหัสผ่านไว้เบื้องหลังพร้อมแล้ว'
+          };
+        });
+
+        renderStagingTable();
+      }
+
+      function renderStagingTable() {
+        const container = document.getElementById('stagingContainer');
+        const tbody = document.getElementById('stagingTableBody');
+        const badge = document.getElementById('stagingSummaryBadge');
+
+        if (stagingRows.length === 0) {
+          container.classList.add('hidden');
+          return;
+        }
+        container.classList.remove('hidden');
+
+        const okCount = stagingRows.filter((r) => r.resultStatus === 'READY').length;
+        const dupCount = stagingRows.filter((r) => r.resultStatus === 'DUPLICATE').length;
+        const errCount = stagingRows.filter((r) => r.resultStatus === 'FAILED').length;
+        badge.textContent = `ผ่าน ${okCount} • ซ้ำ ${dupCount} • ผิดพลาด ${errCount}`;
+
+        tbody.innerHTML = stagingRows.map((r) => {
+          const stCls = r.resultStatus === 'READY'
+            ? 'bg-emerald-50 text-emerald-700'
+            : r.resultStatus === 'DUPLICATE'
+              ? 'bg-purple-50 text-purple-700'
+              : 'bg-rose-50 text-rose-700';
+          return `
+            <tr>
+              <td class="py-2 px-3 font-mono font-medium">${escapeHtml(r.requestId)}</td>
+              <td class="py-2 px-3">${escapeHtml(r.platform)}</td>
+              <td class="py-2 px-3 font-mono font-semibold text-slate-800">${escapeHtml(r.email || '-')}</td>
+              <td class="py-2 px-3 text-emerald-700"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>สุ่มให้อัตโนมัติ</td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full font-semibold ${stCls}">${escapeHtml(r.resultStatus)}</span></td>
+              <td class="py-2 px-3 text-slate-600">${escapeHtml(r.detail)}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      function handleUploadedFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            const json = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+            if (json.length === 0) {
+              showToast('ไม่พบข้อมูลในไฟล์ที่อัปโหลด', 'warn');
+              return;
+            }
+            validateStagingRows(json);
+            showToast(`อ่านไฟล์ ${file.name} สำเร็จ (${json.length} แถว)`, 'success');
+          } catch (err) {
+            showToast('ไม่สามารถอ่านไฟล์ได้ กรุณาตรวจสอบรูปแบบ .xlsx หรือ .csv', 'error');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      // ---- CSV EXPORT HELPERS ----
+      function downloadCsv(filename, headers, rows) {
+        const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+        const lines = [headers.map(esc).join(',')].concat(rows.map((r) => r.map(esc).join(',')));
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // ---- ASSIST MODAL ----
+      function openAssistModal(requestId) {
+        const item = state.items.find((x) => x.requestId === requestId);
+        if (!item) return;
+        currentAssistId = requestId;
+        assistPwdVisible = false;
+
+        document.getElementById('assistModalReqId').textContent = item.requestId;
+        document.getElementById('assistModalPlatform').textContent = item.platform;
+        const extLink = document.getElementById('assistExternalLink');
+        extLink.href = PLATFORM_SIGNUP_URLS[item.platform] || 'https://www.facebook.com/r.php';
+
+        const botBox = document.getElementById('assistBotScreenBox');
+        const otpRow = document.getElementById('assistOtpActionRow');
+        const otpInput = document.getElementById('assistOtpInput');
+        if (otpInput) otpInput.value = '';
+        if (BOT_ISSUE_STATUSES.includes(item.status)) {
+          botBox.classList.remove('hidden');
+          document.getElementById('assistBotStatusTag').textContent = item.status;
+          document.getElementById('assistBotReasonText').textContent = item.note || 'บอทหยุดทำงานรอเจ้าหน้าที่ตรวจสอบและดำเนินการต่อ';
+          document.getElementById('assistBotOpenUrl').href = PLATFORM_SIGNUP_URLS[item.platform] || 'https://www.facebook.com/r.php';
+          if (item.status === 'WAITING_FOR_OTP') {
+            otpRow.classList.remove('hidden');
+          } else {
+            otpRow.classList.add('hidden');
+          }
+        } else {
+          botBox.classList.add('hidden');
+          otpRow.classList.add('hidden');
+        }
+
+        const fields = [
+          { label: 'Display Name', value: item.displayName },
+          { label: 'Email', value: item.email },
+          { label: 'Username ที่ต้องการ', value: item.usernamePreferred || '-' },
+          { label: 'วันเกิด (BirthDate)', value: item.birthDate || '-' },
+          { label: 'ประเทศ (Country)', value: item.country || 'TH' },
+          { label: 'Recovery Email', value: item.recoveryEmail || '-' }
+        ];
+
+        document.getElementById('assistFieldsGrid').innerHTML = fields.map((f) => `
+          <div class="px-4 py-2.5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+            <span class="text-xs text-slate-500 shrink-0">${escapeHtml(f.label)}</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(f.value)}</span>
+              <button type="button" data-copy-val="${escapeHtml(f.value)}" class="w-7 h-7 rounded-lg text-slate-400 hover:text-[#0D6EFD] hover:bg-[#E7F1FF] flex items-center justify-center shrink-0 transition" title="คัดลอก">
+                <i class="fa-regular fa-copy text-xs"></i>
+              </button>
+            </div>
+          </div>`).join('');
+
+        refreshAssistVaultDisplay(item);
+
+        document.getElementById('assistStatusSelect').value = item.status;
+        document.getElementById('assistOwnerInput').value = item.owner || actorName();
+        document.getElementById('assistNoteInput').value = item.note || '';
+
+        document.getElementById('assistModal').classList.remove('hidden');
+      }
+
+      function refreshAssistVaultDisplay(item) {
+        const refEl = document.getElementById('assistCredRef');
+        const pwdEl = document.getElementById('assistPwdDisplay');
+        const toggleBtn = document.getElementById('btnAssistTogglePwd');
+        const entry = item.credentialRef ? state.vault[item.credentialRef] : null;
+        if (entry) {
+          refEl.textContent = entry.ref;
+          pwdEl.textContent = assistPwdVisible ? entry.password : '••••••••••••••••';
+          toggleBtn.textContent = assistPwdVisible ? 'ซ่อน' : 'เปิดดู';
+          toggleBtn.disabled = false;
+        } else {
+          refEl.textContent = 'ยังไม่มีรหัส';
+          pwdEl.textContent = 'กด "สุ่มรหัสใหม่" เพื่อสร้างใน Key Vault';
+          toggleBtn.textContent = 'เปิดดู';
+          toggleBtn.disabled = true;
+        }
+      }
+
+      // ---- SUCCESS ACCOUNT VIEW & DELIVERY MODAL ----
+      function buildLoginBundleText(item, pwdText) {
+        const loginUrl = PLATFORM_LOGIN_URLS[item.platform] || 'https://www.facebook.com/login';
+        return [
+          `=== Report ผลการลงทะเบียนสำเร็จ (${item.platform}) ===`,
+          `Request ID: ${item.requestId}`,
+          `Gmail ที่ใช้สมัคร: ${item.email}`,
+          `ชื่อบัญชีที่ระบบสมัครให้: ${item.displayName}`,
+          item.usernamePreferred ? `Username: ${item.usernamePreferred}` : null,
+          `วันเกิดที่ใช้สมัคร: ${item.birthDate || '-'}`,
+          `ประเทศ: ${item.country || 'TH'}`,
+          `รหัสผ่านเข้า Login: ${pwdText}`,
+          `ลิงก์เข้าสู่ระบบ: ${loginUrl}`
+        ].filter(Boolean).join('\n');
+      }
+
+      function refreshAccViewDisplay(item) {
+        const refEl = document.getElementById('accViewCredRef');
+        const pwdEl = document.getElementById('accViewPwdDisplay');
+        const toggleBtn = document.getElementById('btnAccViewTogglePwd');
+        const previewEl = document.getElementById('accViewDeliveryPreview');
+        const entry = item.credentialRef ? state.vault[item.credentialRef] : null;
+        if (entry) {
+          refEl.textContent = entry.ref;
+          pwdEl.textContent = accViewPwdVisible ? entry.password : '••••••••••••••••';
+          toggleBtn.textContent = accViewPwdVisible ? 'ซ่อน' : 'เปิดดู';
+          toggleBtn.disabled = false;
+          previewEl.textContent = buildLoginBundleText(item, accViewPwdVisible ? entry.password : '•••••••••••••••• (คลิกคัดลอกหรือส่งเพื่อแนบรหัสจริง)');
+        } else {
+          refEl.textContent = 'ยังไม่มีรหัส';
+          pwdEl.textContent = 'ไม่พบรหัสผ่านใน Key Vault';
+          toggleBtn.textContent = 'เปิดดู';
+          toggleBtn.disabled = true;
+          previewEl.textContent = buildLoginBundleText(item, '(ยังไม่ได้สร้างรหัสผ่าน)');
+        }
+      }
+
+      function openAccountViewModal(requestId) {
+        const item = state.items.find((x) => x.requestId === requestId);
+        if (!item) return;
+        currentAccViewId = requestId;
+        accViewPwdVisible = false;
+
+        document.getElementById('accViewReqId').textContent = item.requestId;
+        document.getElementById('accViewPlatform').textContent = item.platform;
+        document.getElementById('accViewLoginUrl').href = PLATFORM_LOGIN_URLS[item.platform] || 'https://www.facebook.com/login';
+
+        const fields = [
+          { label: 'Gmail ที่ใช้เข้าสู่ระบบ', value: item.email },
+          { label: 'ชื่อบัญชีที่ระบบสุ่มสมัครให้', value: item.displayName },
+          { label: 'Username ที่ระบบตั้งให้', value: item.usernamePreferred || '-' },
+          { label: 'วันเกิดที่ใช้สมัคร', value: item.birthDate || '-' },
+          { label: 'ประเทศ', value: item.country || 'TH' },
+          { label: 'เวลาที่สมัครเสร็จ', value: item.updatedAt || '-' }
+        ];
+
+        document.getElementById('accViewFieldsGrid').innerHTML = fields.map((f) => `
+          <div class="px-4 py-2.5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+            <span class="text-xs text-slate-500 shrink-0">${escapeHtml(f.label)}</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(f.value)}</span>
+              <button type="button" data-copy-acc="${escapeHtml(f.value)}" class="w-7 h-7 rounded-lg text-slate-400 hover:text-[#0D6EFD] hover:bg-[#E7F1FF] flex items-center justify-center shrink-0 transition" title="คัดลอก">
+                <i class="fa-regular fa-copy text-xs"></i>
+              </button>
+            </div>
+          </div>`).join('');
+
+        document.getElementById('accViewNoteBox').innerHTML = `<i class="fa-solid fa-circle-info text-emerald-600 mr-1.5"></i><strong>บันทึกผลจากระบบ:</strong> ${escapeHtml(item.note || 'สมัครสำเร็จพร้อมส่งมอบให้ผู้ใช้เข้าสู่ระบบ')}`;
+        refreshAccViewDisplay(item);
+        document.getElementById('accountViewModal').classList.remove('hidden');
+      }
+
+      function closeAccountViewModal() {
+        document.getElementById('accountViewModal').classList.add('hidden');
+        currentAccViewId = null;
+      }
+
+      // ---- PASSWORD PREVIEW PANEL ----
+      function refreshPasswordPreview() {
+        const opts = getModalPwdOptions();
+        document.getElementById('pwdLengthVal').textContent = `${opts.length} ตัวอักษร`;
+        const pwd = generatePassword(opts);
+        document.getElementById('pwdPreviewText').textContent = pwd;
+
+        const badge = document.getElementById('pwdStrengthBadge');
+        const typesCount = [opts.upper, opts.lower, opts.number, opts.symbol].filter(Boolean).length;
+        if (opts.length >= 16 && typesCount >= 3) {
+          badge.textContent = 'แข็งแรงมาก';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+        } else if (opts.length >= 12 && typesCount >= 2) {
+          badge.textContent = 'แข็งแรง';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E7F1FF] text-[#0D6EFD]';
+        } else {
+          badge.textContent = 'ปานกลาง';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
+        }
+      }
+
+      // ---- EVENT LISTENERS ----
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btnMobileMenu').addEventListener('click', openSidebarDrawer);
+      document.getElementById('btnCloseSidebar').addEventListener('click', closeSidebarDrawer);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebarDrawer);
+      document.getElementById('btnGoToQueueFromOverview').addEventListener('click', () => switchTab('queue'));
+
+      document.getElementById('platformFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.plat-pill');
+        if (!btn) return;
+        filterPlatform = btn.dataset.platform;
+        document.querySelectorAll('.plat-pill').forEach((p) => {
+          const act = p.dataset.platform === filterPlatform;
+          p.className = act
+            ? 'plat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0D6EFD] text-white transition'
+            : 'plat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6F9] text-slate-700 hover:bg-slate-200 transition';
+        });
+        renderQueueTable();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderQueueTable();
+      });
+
+      document.getElementById('statusFilter').addEventListener('change', (e) => {
+        filterStatus = e.target.value;
+        renderQueueTable();
+      });
+
+      document.getElementById('queueTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        const item = state.items.find((x) => x.requestId === id);
+        if (!item) return;
+
+        if (action === 'view-account') {
+          openAccountViewModal(id);
+        } else if (action === 'run-single') {
+          runSingleItem(id);
+        } else if (action === 'assist' || action === 'takeover') {
+          openAssistModal(id);
+        } else if (action === 'gen-pwd') {
+          const ref = ensureCredentialForItem(item, false);
+          if (item.status === 'UPLOADED') item.status = 'READY';
+          item.updatedAt = nowStr();
+          addAudit('PASSWORD_GEN', actorName(), ref, `สุ่มรหัสผ่านและผูกกับ ${item.requestId}`);
+          renderAll();
+          showToast(`สร้างรหัสผ่าน ${ref} เรียบร้อยแล้ว`, 'success');
+        }
+      });
+
+      document.getElementById('btnGenMissingPasswords').addEventListener('click', () => {
+        let count = 0;
+        state.items.forEach((it) => {
+          if (!it.credentialRef && it.status !== 'DUPLICATE' && it.status !== 'FAILED') {
+            ensureCredentialForItem(it, false);
+            if (it.status === 'UPLOADED') it.status = 'READY';
+            it.updatedAt = nowStr();
+            count++;
+          }
+        });
+        if (count > 0) {
+          addAudit('PASSWORD_GEN', actorName(), 'BATCH', `สุ่มรหัสผ่านให้รายการที่ยังไม่มีจำนวน ${count} รายการ`);
+          renderAll();
+          showToast(`สุ่มรหัสผ่านสำเร็จ ${count} รายการ`, 'success');
+        } else {
+          showToast('ทุกรายการที่พร้อมใช้งานมีรหัสผ่านครบแล้ว', 'info');
+        }
+      });
+
+      document.getElementById('btnVaultGenMissing').addEventListener('click', () => {
+        document.getElementById('btnGenMissingPasswords').click();
+      });
+
+      document.getElementById('btnBatchValidate').addEventListener('click', () => {
+        const seen = new Set();
+        let dupMarked = 0;
+        let promoted = 0;
+        state.items.forEach((it) => {
+          const key = `${it.platform.toLowerCase()}|${it.email.toLowerCase()}`;
+          if (seen.has(key)) {
+            if (it.status !== 'DUPLICATE') {
+              it.status = 'DUPLICATE';
+              it.note = 'ตรวจพบ Platform + Email ซ้ำในคิว';
+              it.updatedAt = nowStr();
+              dupMarked++;
+            }
+          } else {
+            seen.add(key);
+            if (it.status === 'UPLOADED' && isValidEmail(it.email)) {
+              it.status = it.credentialRef ? 'READY' : 'VALIDATED';
+              it.updatedAt = nowStr();
+              promoted++;
+            }
+          }
+        });
+        addAudit('VALIDATE', actorName(), 'QUEUE', `ตรวจซ้ำทั้งคิว: พบซ้ำใหม่ ${dupMarked} รายการ, เลื่อนสถานะพร้อมทำ ${promoted} รายการ`);
+        renderAll();
+        showToast(`ตรวจซ้ำเสร็จสิ้น (ซ้ำใหม่ ${dupMarked}, เตรียมพร้อม ${promoted})`, 'success');
+      });
+
+      // Upload tab actions
+      document.getElementById('fileUploadInput').addEventListener('change', (e) => {
+        handleUploadedFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      const dropZone = document.getElementById('dropZone');
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-[#0D6EFD]', 'bg-[#E7F1FF]/60');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-[#0D6EFD]', 'bg-[#E7F1FF]/60');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-[#0D6EFD]', 'bg-[#E7F1FF]/60');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleUploadedFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      document.getElementById('btnDownloadTemplate').addEventListener('click', () => {
+        const headers = ['Gmail'];
+        const sample = [
+          ['team.alpha01@gmail.com'],
+          ['team.alpha02@gmail.com'],
+          ['team.alpha03@gmail.com']
+        ];
+        downloadCsv('gmail_only_template.csv', headers, sample);
+        addAudit('EXPORT', actorName(), 'TEMPLATE', 'ดาวน์โหลดไฟล์ตัวอย่าง CSV (เฉพาะคอลัมน์ Gmail)');
+        renderAuditTable();
+        saveState();
+        showToast('ดาวน์โหลดไฟล์ตัวอย่าง CSV (ช่อง Gmail ช่องเดียว) แล้ว', 'success');
+      });
+
+      document.getElementById('btnLoadSampleBatch').addEventListener('click', () => {
+        const sampleBatch = [
+          { Gmail: 'lanna.shop01@gmail.com' },
+          { Gmail: 'lanna.shop02@gmail.com' },
+          { Gmail: 'freshmart.th03@gmail.com' },
+          { Gmail: 'freshmart.th04@gmail.com' },
+          { Gmail: 'brand.aura@auracare.co.th' },
+          { Gmail: 'invalid-gmail-format' }
+        ];
+        validateStagingRows(sampleBatch);
+        showToast('โหลดรายการจำลอง 6 Gmail และสุ่มข้อมูลเบื้องหลังเรียบร้อยแล้ว', 'info');
+      });
+
+      document.getElementById('btnClearStaging').addEventListener('click', () => {
+        stagingRows = [];
+        renderStagingTable();
+      });
+
+      document.getElementById('btnCommitStaging').addEventListener('click', () => {
+        if (stagingRows.length === 0) return;
+        const autoPwd = document.getElementById('chkAutoGenPwd').checked;
+        let imported = 0;
+        stagingRows.forEach((r) => {
+          const item = {
+            requestId: r.requestId,
+            platform: r.platform,
+            email: r.email,
+            displayName: r.displayName || '(ไม่ระบุชื่อ)',
+            birthDate: r.birthDate,
+            country: r.country,
+            usernamePreferred: r.usernamePreferred,
+            recoveryEmail: r.recoveryEmail,
+            owner: r.owner,
+            credentialRef: '',
+            status: r.resultStatus,
+            note: r.detail,
+            updatedAt: nowStr()
+          };
+          if (autoPwd && item.status === 'READY') {
+            ensureCredentialForItem(item, false);
+          }
+          state.items.unshift(item);
+          state.nextReqSeq++;
+          imported++;
+        });
+        addAudit('IMPORT', actorName(), `BATCH-${imported}`, `นำเข้า ${imported} รายการจากไฟล์ (สุ่มรหัสอัตโนมัติ: ${autoPwd ? 'เปิด' : 'ปิด'})`);
+        stagingRows = [];
+        renderStagingTable();
+        renderAll();
+        switchTab('queue');
+        showToast(`นำเข้า ${imported} รายการเข้าคิวเรียบร้อยแล้ว`, 'success');
+      });
+
+      // Vault controls
+      ['pwdLengthRange', 'optUpper', 'optLower', 'optNumber', 'optSymbol', 'optNoAmbiguous'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', refreshPasswordPreview);
+        document.getElementById(id).addEventListener('change', refreshPasswordPreview);
+      });
+      document.getElementById('btnRegenPreviewPwd').addEventListener('click', refreshPasswordPreview);
+      document.getElementById('btnCopyPreviewPwd').addEventListener('click', () => {
+        copyToClipboard(document.getElementById('pwdPreviewText').textContent, 'คัดลอกรหัสผ่านตัวอย่างแล้ว');
+      });
+
+      function openPwdPolicyModal() {
+        const p = getSavedPwdPolicy();
+        document.getElementById('pwdLengthRange').value = p.length;
+        document.getElementById('optUpper').checked = p.upper;
+        document.getElementById('optLower').checked = p.lower;
+        document.getElementById('optNumber').checked = p.number;
+        document.getElementById('optSymbol').checked = p.symbol;
+        document.getElementById('optNoAmbiguous').checked = p.noAmbig;
+        refreshPasswordPreview();
+        document.getElementById('pwdPolicyModal').classList.remove('hidden');
+      }
+      function closePwdPolicyModal() {
+        document.getElementById('pwdPolicyModal').classList.add('hidden');
+      }
+      document.getElementById('btnOpenPwdPolicy').addEventListener('click', openPwdPolicyModal);
+      document.getElementById('btnClosePwdPolicy').addEventListener('click', closePwdPolicyModal);
+      document.getElementById('btnCancelPwdPolicy').addEventListener('click', closePwdPolicyModal);
+      document.getElementById('btnSavePwdPolicy').addEventListener('click', () => {
+        const opts = getModalPwdOptions();
+        if (!opts.upper && !opts.lower && !opts.number && !opts.symbol) {
+          showToast('กรุณาเลือกชุดอักขระอย่างน้อย 1 ประเภท', 'warn');
+          return;
+        }
+        state.pwdPolicy = opts;
+        renderSavedPolicySummary();
+        addAudit('SYSTEM', actorName(), 'POLICY', `บันทึกนโยบายสุ่มรหัสผ่าน (${opts.length} ตัวอักษร)`);
+        renderAuditTable();
+        saveState();
+        closePwdPolicyModal();
+        showToast('บันทึกนโยบายสุ่มรหัสผ่านเรียบร้อยแล้ว', 'success');
+      });
+
+      document.getElementById('vaultSearchInput').addEventListener('input', (e) => {
+        vaultSearch = e.target.value;
+        renderVaultTable();
+      });
+
+      document.getElementById('vaultTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-vault-action]');
+        if (!btn) return;
+        const ref = btn.dataset.ref;
+        const action = btn.dataset.vaultAction;
+        const entry = state.vault[ref];
+        if (!entry) return;
+
+        if (action === 'toggle') {
+          if (revealedVaultRefs.has(ref)) {
+            revealedVaultRefs.delete(ref);
+          } else {
+            revealedVaultRefs.add(ref);
+            addAudit('VAULT_ACCESS', actorName(), ref, `เปิดดูรหัสผ่านใน Key Vault (${entry.requestId})`);
+          }
+          renderVaultTable();
+          renderAuditTable();
+          saveState();
+        } else if (action === 'copy') {
+          copyToClipboard(entry.password, `คัดลอกรหัสผ่าน ${ref} แล้ว`);
+          addAudit('VAULT_ACCESS', actorName(), ref, `คัดลอกรหัสผ่านจาก Key Vault (${entry.requestId})`);
+          renderAuditTable();
+          saveState();
+        } else if (action === 'rotate') {
+          entry.password = generatePassword(getCurrentPwdOptions());
+          entry.createdAt = nowStr();
+          addAudit('PASSWORD_GEN', actorName(), ref, `สุ่มรหัสผ่านใหม่ (Rotate) สำหรับ ${entry.requestId}`);
+          renderVaultTable();
+          renderAuditTable();
+          saveState();
+          showToast(`สุ่มรหัสผ่านใหม่สำหรับ ${ref} แล้ว`, 'success');
+        }
+      });
+
+      // Audit filter & export
+      document.getElementById('auditTypeFilter').addEventListener('change', (e) => {
+        auditFilter = e.target.value;
+        renderAuditTable();
+      });
+
+      document.getElementById('btnExportAudit').addEventListener('click', () => {
+        const headers = ['Time', 'Type', 'Actor', 'Ref', 'Detail'];
+        const rows = state.auditLogs.map((l) => [l.time, l.type, l.actor, l.ref, l.detail]);
+        downloadCsv('social_onboarding_audit_log.csv', headers, rows);
+        showToast('ส่งออก Audit Log (CSV) แล้ว', 'success');
+      });
+
+      document.getElementById('btnTakeScreenshot').addEventListener('click', () => {
+        if (typeof html2canvas === 'undefined') {
+          showToast('กำลังโหลดเครื่องมือจับภาพ กรุณาลองอีกครั้งในสักครู่', 'warn');
+          return;
+        }
+        const btn = document.getElementById('btnTakeScreenshot');
+        btn.disabled = true;
+        showToast('กำลังจับภาพหน้าจอเป็นไฟล์ PNG...', 'info');
+        const target = document.getElementById('appView');
+        html2canvas(target, {
+          backgroundColor: '#F4F6F9',
+          scale: Math.min(2, window.devicePixelRatio || 1.5),
+          useCORS: true,
+          logging: false
+        }).then((canvas) => {
+          const link = document.createElement('a');
+          link.download = `social_onboarding_${activeTab}_${Date.now()}.png`;
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          showToast('บันทึกภาพหน้าจอ PNG ลงเครื่องเรียบร้อยแล้ว!', 'success');
+        }).catch(() => {
+          showToast('ไม่สามารถบันทึกภาพหน้าจอได้ กรุณาลองใหม่อีกครั้ง', 'error');
+        }).finally(() => {
+          btn.disabled = false;
+        });
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const headers = ['RequestId', 'Platform', 'Email', 'DisplayName', 'BirthDate', 'Country', 'UsernamePreferred', 'RecoveryEmail', 'Owner', 'CredentialRef', 'Status', 'Note', 'UpdatedAt'];
+        const rows = state.items.map((it) => [
+          it.requestId, it.platform, it.email, it.displayName, it.birthDate, it.country,
+          it.usernamePreferred, it.recoveryEmail, it.owner, it.credentialRef, it.status, it.note, it.updatedAt
+        ]);
+        downloadCsv('social_onboarding_queue.csv', headers, rows);
+        addAudit('EXPORT', actorName(), 'QUEUE', `ส่งออกผลคิวลงทะเบียนจำนวน ${rows.length} รายการ (ไม่รวมรหัสผ่าน)`);
+        renderAuditTable();
+        saveState();
+        showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว (ปลอดภัย ไม่มีรหัสผ่านในไฟล์)', 'success');
+      });
+
+      // Assist modal events
+      function closeAssistModal() {
+        document.getElementById('assistModal').classList.add('hidden');
+        currentAssistId = null;
+      }
+      document.getElementById('btnCloseAssistModal').addEventListener('click', closeAssistModal);
+      document.getElementById('btnCancelAssist').addEventListener('click', closeAssistModal);
+
+      document.getElementById('btnCloseAccViewModal').addEventListener('click', closeAccountViewModal);
+      document.getElementById('accViewFieldsGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-copy-acc]');
+        if (!btn) return;
+        copyToClipboard(btn.dataset.copyAcc, 'คัดลอกข้อมูลบัญชีแล้ว');
+      });
+
+      document.getElementById('btnAccViewTogglePwd').addEventListener('click', () => {
+        const item = state.items.find((x) => x.requestId === currentAccViewId);
+        if (!item || !item.credentialRef || !state.vault[item.credentialRef]) return;
+        accViewPwdVisible = !accViewPwdVisible;
+        if (accViewPwdVisible) {
+          addAudit('VAULT_ACCESS', actorName(), item.credentialRef, `เปิดดูรหัสผ่านบัญชีที่สมัครสำเร็จ (${item.requestId})`);
+          renderAuditTable();
+          saveState();
+        }
+        refreshAccViewDisplay(item);
+      });
+
+      document.getElementById('btnAccViewCopyPwd').addEventListener('click', () => {
+        const item = state.items.find((x) => x.requestId === currentAccViewId);
+        if (!item || !item.credentialRef || !state.vault[item.credentialRef]) {
+          showToast('ไม่พบรหัสผ่านใน Key Vault', 'warn');
+          return;
+        }
+        copyToClipboard(state.vault[item.credentialRef].password, `คัดลอกรหัสผ่าน ${item.credentialRef} แล้ว`);
+        addAudit('VAULT_ACCESS', actorName(), item.credentialRef, `คัดลอกรหัสผ่านบัญชีสำเร็จ (${item.requestId})`);
+        renderAuditTable();
+        saveState();
+      });
+
+      document.getElementById('btnAccViewCopyBundle').addEventListener('click', () => {
+        const item = state.items.find((x) => x.requestId === currentAccViewId);
+        if (!item) return;
+        const entry = item.credentialRef ? state.vault[item.credentialRef] : null;
+        const bundle = buildLoginBundleText(item, entry ? entry.password : '(ยังไม่ได้สร้างรหัสผ่าน)');
+        copyToClipboard(bundle, 'คัดลอกชุดข้อมูลเข้า Login พร้อมส่งให้ผู้ใช้แล้ว');
+        addAudit('VAULT_ACCESS', actorName(), item.credentialRef || item.requestId, `คัดลอกชุดข้อมูล Login ส่งให้ผู้ใช้ (${item.requestId})`);
+        renderAuditTable();
+        saveState();
+      });
+
+      document.getElementById('btnAccViewSendUser').addEventListener('click', () => {
+        const item = state.items.find((x) => x.requestId === currentAccViewId);
+        if (!item) return;
+        const entry = item.credentialRef ? state.vault[item.credentialRef] : null;
+        const bundle = buildLoginBundleText(item, entry ? entry.password : '(ยังไม่ได้สร้างรหัสผ่าน)');
+        copyToClipboard(bundle, `ส่งข้อมูล Login ให้ผู้ใช้ (${item.email}) และคัดลอกลงคลิปบอร์ดแล้ว`);
+        addAudit('VAULT_ACCESS', actorName(), item.credentialRef || item.requestId, `ส่งข้อมูลรหัสผ่านเข้า Login ให้ผู้ใช้สำหรับ ${item.requestId} (${item.email})`);
+        renderAuditTable();
+        saveState();
+      });
+
+      document.getElementById('btnAccViewEditStatus').addEventListener('click', () => {
+        const reqId = currentAccViewId;
+        closeAccountViewModal();
+        if (reqId) openAssistModal(reqId);
+      });
+
+      document.getElementById('assistFieldsGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-copy-val]');
+        if (!btn) return;
+        copyToClipboard(btn.dataset.copyVal, 'คัดลอกข้อมูลแล้ว');
+      });
+
+      document.getElementById('btnAssistGenPwd').addEventListener('click', () => {
+        const item = state.items.find((x) => x.requestId === currentAssistId);
+        if (!item) return;
+        const ref = ensureCredentialForItem(item, true);
+        addAudit('PASSWORD_GEN', actorName(), ref, `สุ่มรหัสผ่านใหม่จากหน้าช่วยสมัคร (${item.requestId})`);
+        refreshAssistVaultDisplay(item);
+        renderAll();
+        showToast(`สุ่มรหัสผ่าน ${ref} เรียบร้อยแล้ว`, 'success');
+      });
+
+      document.getElementById('btnAssistTogglePwd').addEventListener('click', () => {
+        const item = state.items.find((x) => x.requestId === currentAssistId);
+        if (!item || !item.credentialRef || !state.vault[item.credentialRef]) return;
+        assistPwdVisible = !assistPwdVisible;
+        if (assistPwdVisible) {
+          addAudit('VAULT_ACCESS', actorName(), item.credentialRef, `เปิดดูรหัสผ่านระหว่างช่วยสมัคร (${item.requestId})`);
+          renderAuditTable();
+          saveState();
+        }
+        refreshAssistVaultDisplay(item);
+      });
+
+      document.getElementById('btnAssistCopyPwd').addEventListener('click', () => {
+        const item = state.items.find((x) => x.requestId === currentAssistId);
+        if (!item || !item.credentialRef || !state.vault[item.credentialRef]) {
+          showToast('ยังไม่มีรหัสผ่าน กรุณากด "สุ่มรหัสใหม่"', 'warn');
+          return;
+        }
+        copyToClipboard(state.vault[item.credentialRef].password, `คัดลอกรหัสผ่าน ${item.credentialRef} แล้ว`);
+        addAudit('VAULT_ACCESS', actorName(), item.credentialRef, `คัดลอกรหัสผ่านระหว่างช่วยสมัคร (${item.requestId})`);
+        renderAuditTable();
+        saveState();
+      });
+
+      document.querySelectorAll('.quick-status-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('assistStatusSelect').value = btn.dataset.quickStatus;
+        });
+      });
+
+      document.getElementById('btnSubmitOtpContinue').addEventListener('click', () => {
+        const item = state.items.find((x) => x.requestId === currentAssistId);
+        if (!item) return;
+        const otpCode = document.getElementById('assistOtpInput').value.trim();
+        if (!otpCode) {
+          showToast('กรุณากรอกรหัส OTP ที่ได้รับใน Gmail ก่อนกดยืนยัน', 'warn');
+          return;
+        }
+        ensureCredentialForItem(item, false);
+        item.status = 'SUCCESS';
+        item.note = `ยืนยัน OTP (${otpCode}) และลงทะเบียนสำเร็จ พร้อมออก Report ส่งกลับผู้ใช้`;
+        item.updatedAt = nowStr();
+        addAudit('STATUS_CHANGE', actorName(), item.requestId, `กรอก OTP ผ่านหน้าจอและปิดงานสำเร็จ (SUCCESS)`);
+        renderAll();
+        closeAssistModal();
+        openAccountViewModal(item.requestId);
+        showToast(`ยืนยัน OTP สำเร็จ! เปิด Report สำหรับ ${item.requestId} แล้ว`, 'success');
+      });
+
+      document.getElementById('btnSaveAssist').addEventListener('click', () => {
+        const item = state.items.find((x) => x.requestId === currentAssistId);
+        if (!item) return;
+        const oldStatus = item.status;
+        item.status = document.getElementById('assistStatusSelect').value;
+        item.owner = document.getElementById('assistOwnerInput').value.trim() || item.owner;
+        item.note = document.getElementById('assistNoteInput').value.trim();
+        item.updatedAt = nowStr();
+
+        addAudit('STATUS_CHANGE', actorName(), item.requestId, `อัปเดตสถานะ ${oldStatus} → ${item.status}${item.note ? ` (${item.note})` : ''}`);
+        renderAll();
+        closeAssistModal();
+        showToast(`บันทึกสถานะ ${item.requestId} เป็น ${item.status} แล้ว`, 'success');
+      });
+
+      // Add Single Modal events
+      function openAddModal() {
+        document.getElementById('inReqId').value = `REQ-2026-${String(state.nextReqSeq).padStart(3, '0')}`;
+        document.getElementById('inEmail').value = '';
+        document.getElementById('addFormError').classList.add('hidden');
+        document.getElementById('addSingleModal').classList.remove('hidden');
+      }
+      function closeAddModal() {
+        document.getElementById('addSingleModal').classList.add('hidden');
+      }
+      document.getElementById('btnNewSingle').addEventListener('click', openAddModal);
+      document.getElementById('btnCloseAddModal').addEventListener('click', closeAddModal);
+      document.getElementById('btnCancelAdd').addEventListener('click', closeAddModal);
+
+      document.getElementById('addSingleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('addFormError');
+        const requestId = document.getElementById('inReqId').value.trim();
+        const platform = document.getElementById('inPlatform').value;
+        const email = document.getElementById('inEmail').value.trim();
+        const autoPwd = document.getElementById('inAutoPwd').checked;
+
+        if (!isValidEmail(email)) {
+          errBox.textContent = 'รูปแบบ Gmail ไม่ถูกต้อง';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const isDupReq = state.items.some((x) => x.requestId.toLowerCase() === requestId.toLowerCase());
+        const isDupPE = state.items.some((x) => x.platform.toLowerCase() === platform.toLowerCase() && x.email.toLowerCase() === email.toLowerCase());
+        if (isDupReq) {
+          errBox.textContent = `Request ID "${requestId}" มีอยู่ในคิวแล้ว`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const autoProfile = autoGenerateProfileFromGmail(email);
+        const owner = actorName();
+
+        const item = {
+          requestId,
+          platform,
+          email,
+          displayName: autoProfile.displayName,
+          birthDate: autoProfile.birthDate,
+          country: autoProfile.country,
+          usernamePreferred: autoProfile.usernamePreferred,
+          recoveryEmail: autoProfile.recoveryEmail,
+          owner,
+          credentialRef: '',
+          status: isDupPE ? 'DUPLICATE' : (autoPwd ? 'READY' : 'UPLOADED'),
+          note: isDupPE ? 'ตรวจพบ Platform + Gmail ซ้ำกับรายการที่มีอยู่แล้ว' : 'สุ่มชื่อ วันเกิด Username และรหัสผ่านไว้เบื้องหลังเรียบร้อยแล้ว',
+          updatedAt: nowStr()
+        };
+
+        if (autoPwd && !isDupPE) {
+          ensureCredentialForItem(item, false);
+        }
+
+        state.items.unshift(item);
+        state.nextReqSeq++;
+        addAudit('IMPORT', actorName(), requestId, `เพิ่มรายการใหม่ (${platform} - ${email}) สถานะ ${item.status}`);
+        renderAll();
+        closeAddModal();
+        switchTab('queue');
+        showToast(isDupPE ? 'เพิ่มรายการแล้วแต่ทำเครื่องหมาย DUPLICATE' : `เพิ่ม ${requestId} เข้าคิวเรียบร้อย`, isDupPE ? 'warn' : 'success');
+      });
+
+      // Reset Demo Modal
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        document.getElementById('confirmResetModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCancelReset').addEventListener('click', () => {
+        document.getElementById('confirmResetModal').classList.add('hidden');
+      });
+      document.getElementById('btnConfirmReset').addEventListener('click', () => {
+        stopQueueWorker(true);
+        state = buildDemoState();
+        revealedVaultRefs.clear();
+        stagingRows = [];
+        renderStagingTable();
+        renderAll();
+        document.getElementById('confirmResetModal').classList.add('hidden');
+        showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว', 'success');
+      });
+
+      // Initial boot (show login screen first)
+      renderSavedPolicySummary();
+      refreshPasswordPreview();
+    })();
+  </script>
+</body>
+</html>
